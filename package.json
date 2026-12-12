@@ -1,0 +1,12 @@
+{
+  "name": "ilmhub-python-test",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Ilmhub — o'quvchilar uchun Python test sayti (Vercel)",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

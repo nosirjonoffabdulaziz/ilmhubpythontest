@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#061A4D">
+<title>O'qituvchi paneli · Ilmhub</title>
+<link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#061A4D;--navy2:#0B2668;--blue:#0146D1;--yellow:#FFC928;--yellow2:#F2B705;--ink:#0d1b3e;--muted:#5d6b8a;--line:#e2e8f5;--soft:#f3f6fd;--ok:#16a34a;--bad:#e23b3b;
+  --shadow:0 14px 40px -18px rgba(3,15,50,.35);--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#eef2fa;min-height:100vh}
+button,select,input{font-family:inherit}
+.hidden{display:none!important}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2) 60%,#0d2f86);color:#fff;padding:16px clamp(14px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:19px}
+.brand small{display:block;color:var(--yellow);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.logo{width:42px;height:42px;border-radius:12px;overflow:hidden;background:var(--blue);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+header a{color:#dfe7ff;font-weight:800;text-decoration:none;font-size:14px;background:rgba(255,255,255,.1);padding:8px 14px;border-radius:10px}
+main{max-width:1240px;margin:0 auto;padding:22px clamp(12px,3vw,28px) 60px}
+.card{background:#fff;border-radius:22px;padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow)}
+.login{max-width:400px;margin:8vh auto;text-align:center}
+.login h2{margin:8px 0 4px;font-weight:900}
+.login p{color:var(--muted);font-weight:700;margin:0 0 18px}
+input,select{padding:12px 14px;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:12px;outline:none;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--blue)}
+.login input{width:100%}
+.btn{border:0;cursor:pointer;padding:12px 18px;border-radius:12px;font-weight:900;font-size:15px;background:var(--yellow);color:var(--navy);box-shadow:0 4px 0 var(--yellow2);transition:.12s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow2)}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #0034a0}
+.btn.ghost{background:var(--soft);color:var(--navy);box-shadow:none;border:2px solid var(--line)}
+.btn.danger{background:#fff;color:var(--bad);box-shadow:none;border:2px solid #ffd2d2}
+.btn.sm{padding:7px 12px;font-size:13px}
+.err{color:var(--bad);font-weight:800;min-height:20px;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:var(--soft)}
+.stat .v{font-size:32px;font-weight:900;position:relative;z-index:1}.stat .l{font-size:13px;color:var(--muted);font-weight:800;position:relative;z-index:1}
+.stat.y{background:linear-gradient(135deg,var(--yellow),#ffdd6e)}.stat.y::after{background:rgba(255,255,255,.3)}.stat.y .l{color:#5c4600}
+.stat.n{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff}.stat.n::after{background:rgba(255,255,255,.08)}.stat.n .l{color:#c4d0f2}
+.stat.r .v{color:var(--bad)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:9px 16px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:900;cursor:pointer;color:var(--muted)}
+.tab.on{background:var(--navy);border-color:var(--navy);color:var(--yellow)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input{flex:1;min-width:200px}
+.warn{background:#fff7dc;border:2px solid #ffe08a;color:#6b5200;padding:12px 16px;border-radius:14px;font-weight:800;font-size:14px;margin-bottom:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px;border-bottom:2px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-weight:700}
+tr.row{cursor:pointer}tr.row:hover td{background:#f8faff}
+tr.isban td{background:#fff8f8}
+.g{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;font-weight:900}
+.g5{background:#e3f6ea;color:var(--ok)}.g4{background:#e6eeff;color:var(--blue)}.g3{background:#fff4d1;color:#a27200}.g2{background:#fde6e6;color:var(--bad)}
+.st{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900;white-space:nowrap}
+.st.ok{background:#e3f6ea;color:var(--ok)}.st.ban{background:#fde6e6;color:var(--bad)}
+.tt{font-size:12px;font-weight:900;color:var(--blue);background:#e8efff;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.pb{height:7px;background:var(--line);border-radius:99px;width:100px;margin-top:5px;overflow:hidden}.pb i{display:block;height:100%;border-radius:99px}
+.detail td{background:#fafbff;padding:16px}
+.dw{display:grid;grid-template-columns:260px 1fr;gap:22px}
+.dw h4{margin:0 0 8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.banbox{background:#fff1f1;border:2px solid #ffd2d2;color:#a11d1d;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.tp{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.wq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff;font-size:14px}
+.wq pre{margin:6px 0;background:var(--navy);color:#e6ecff;padding:8px 10px;border-radius:8px;font:500 12.5px/1.5 var(--mono);overflow-x:auto}
+.wq .x{color:var(--bad)}.wq .c{color:var(--ok)}
+.empty{text-align:center;color:var(--muted);padding:40px 0;font-weight:800}
+.bans{margin-top:18px}
+.bans h3{margin:0 0 10px;font-weight:900}
+.bitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800;flex-wrap:wrap}
+@media (max-width:760px){.dw{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo"><img src="/logo.png" alt=""></div><div><small>Ilmhub</small>O'qituvchi paneli</div></div>
+  <a href="#" id="logout" class="hidden">Chiqish</a>
+</header>
+<main>
+  <section class="card login" id="loginView">
+    <div class="logo" style="width:64px;height:64px;margin:0 auto;border-radius:18px"><img src="/logo.png" alt=""></div>
+    <h2>Xush kelibsiz!</h2>
+    <p>Natijalarni ko'rish uchun parolni kiriting</p>
+    <form id="loginForm">
+      <input type="password" id="pw" placeholder="Parol" autocomplete="current-password">
+      <div class="err" id="loginErr"></div>
+      <button class="btn blue" type="submit" style="width:100%">Kirish →</button>
+    </form>
+  </section>
+
+  <section class="hidden" id="dash">
+    <div class="stats">
+      <div class="stat n"><div class="v" id="sCount">0</div><div class="l">Jami natijalar</div></div>
+      <div class="stat y"><div class="v" id="sAvg">—</div><div class="l">O'rtacha natija</div></div>
+      <div class="stat"><div class="v" id="sTop">0</div><div class="l">A'lochilar (baho 5)</div></div>
+      <div class="stat r"><div class="v" id="sBan">0</div><div class="l">Ban olganlar</div></div>
+    </div>
+
+    <div class="card">
+      <div class="warn hidden" id="memWarn">⚠️ Baza (Upstash Redis) ulanmagan: natijalar panelda vaqtincha turadi va yo'qolishi mumkin. Telegramga baribir boradi. README → 3-qadam.</div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="">Hammasi</button>
+        <button class="tab" data-t="t1">1-test · Asoslar</button>
+        <button class="tab" data-t="t2">2-test · Shartlar</button>
+        <button class="tab" data-t="t3">3-test · Ro'yxatlar</button>
+      </div>
+      <div class="toolbar">
+        <input id="search" placeholder="🔎 Ism yoki familiya bo'yicha qidirish">
+        <select id="status"><option value="">Barcha holat</option><option value="done">✅ Tugatganlar</option><option value="ban">🚫 Ban olganlar</option></select>
+        <button class="btn ghost" id="refresh">↻ Yangilash</button>
+        <button class="btn" id="csv">⬇ Excel</button>
+        <button class="btn danger" id="clear">🗑 Tozalash</button>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>#</th><th data-s="name">O'quvchi</th><th data-s="test">Test</th><th data-s="percent">Natija</th>
+            <th data-s="grade">Baho</th><th data-s="status">Holat</th><th data-s="durationSec">Vaqt</th><th data-s="date">Sana ▼</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty hidden" id="empty">Hozircha natijalar yo'q 📭</div>
+    </div>
+
+    <div class="card bans" id="bansCard">
+      <h3>🚫 Ban ro'yxati</h3>
+      <p style="margin:0 0 8px;color:var(--muted);font-weight:700;font-size:14px">Ban olgan o'quvchi shu testni qayta boshlay olmaydi. «Ruxsat berish» bosilsa, qayta topshira oladi. (Shu qurilmada ham ochilishi uchun o'quvchi boshqa brauzerdan yoki maxfiy oynadan kirishi mumkin.)</p>
+      <div id="banList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const TEST_NAMES = { t1: "1-test · Asoslar", t2: "2-test · Shartlar", t3: "3-test · Ro'yxatlar" };
+let pw = sessionStorage.getItem("ilm_tpw") || "";
+let all = [], bans = [], tab = "", sortKey = "date", dir = -1, openId = null;
+
+const fmtDate = (iso) => new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtDur = (s) => `${Math.floor((s || 0) / 60)}:${String((s || 0) % 60).padStart(2, "0")}`;
+const api = (opts = {}) => fetch("/api/results", { ...opts, headers: { "x-admin-password": pw, "Content-Type": "application/json", ...(opts.headers || {}) } });
+
+async function load() {
+  const r = await api();
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Xato (" + r.status + ")");
+  all = d.results || []; bans = d.bans || [];
+  $("memWarn").classList.toggle("hidden", d.storage !== "memory");
+  render();
+}
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault(); pw = $("pw").value;
+  try { await load(); sessionStorage.setItem("ilm_tpw", pw); enter(); }
+  catch (err) { $("loginErr").textContent = err.message; }
+};
+function enter() {
+  $("loginView").classList.add("hidden"); $("dash").classList.remove("hidden"); $("logout").classList.remove("hidden");
+}
+$("logout").onclick = (e) => { e.preventDefault(); sessionStorage.removeItem("ilm_tpw"); location.reload(); };
+
+function rows() {
+  const q = $("search").value.trim().toLowerCase(), st = $("status").value;
+  const list = all.filter((r) => (!tab || r.test === tab) && (!st || r.status === st) && (r.firstName + " " + r.lastName).toLowerCase().includes(q));
+  const val = (r) => sortKey === "name" ? (r.lastName + " " + r.firstName).toLowerCase() : r[sortKey];
+  return list.sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * dir);
+}
+
+function render() {
+  const list = rows();
+  const done = list.filter((r) => r.status === "done");
+  $("sCount").textContent = list.length;
+  $("sAvg").textContent = done.length ? Math.round(done.reduce((s, r) => s + r.percent, 0) / done.length) + "%" : "—";
+  $("sTop").textContent = done.filter((r) => r.grade === 5).length;
+  $("sBan").textContent = list.filter((r) => r.status === "ban").length;
+  $("empty").classList.toggle("hidden", list.length > 0);
+
+  $("tbody").innerHTML = list.map((r, i) => {
+    const col = r.grade >= 5 ? "#16a34a" : r.grade === 4 ? "#0146D1" : r.grade === 3 ? "#e0a100" : "#e23b3b";
+    let h = `<tr class="row ${r.status === "ban" ? "isban" : ""}" data-id="${esc(r.id)}">
+      <td>${i + 1}</td>
+      <td><b>${esc(r.lastName)}</b> ${esc(r.firstName)}</td>
+      <td><span class="tt">${esc(TEST_NAMES[r.test] || r.testTitle)}</span></td>
+      <td>${r.score}/${r.total} <span style="color:var(--muted)">(${r.percent}%)</span><div class="pb"><i style="width:${r.percent}%;background:${col}"></i></div></td>
+      <td><span class="g g${r.grade}">${r.grade}</span></td>
+      <td>${r.status === "ban" ? `<span class="st ban">🚫 BAN · ${r.reached}-savol</span>` : '<span class="st ok">✅ Tugatdi</span>'}</td>
+      <td>${fmtDur(r.durationSec)}</td>
+      <td>${fmtDate(r.date)}</td></tr>`;
+    if (openId === r.id) {
+      const topics = Object.entries(r.byTopic || {}).map(([t, v]) => `<div class="tp"><span>${esc(t)}</span><b>${v.correct}/${v.total}</b></div>`).join("");
+      const wrong = (r.wrong || []).filter((w) => w.chosen !== null);
+      const skipped = (r.wrong || []).length - wrong.length;
+      const wl = wrong.length ? wrong.map((w) => `<div class="wq"><b>${esc(w.q)}</b>${w.code ? `<pre>${esc(w.code)}</pre>` : ""}
+        Tanladi: <b class="x">${esc(w.chosen)}</b> · To'g'ri: <b class="c">${esc(w.correct)}</b></div>`).join("") : '<div class="wq">Noto\'g\'ri javob yo\'q 🎉</div>';
+      h += `<tr class="detail"><td colspan="8"><div class="dw">
+        <div>${r.status === "ban" ? `<div class="banbox"><b>🚫 ${esc(r.banLabel)}</b><br>${esc(r.banDetail)}</div>` : ""}<h4>Mavzular</h4>${topics}
+        <p style="color:var(--muted);font-size:13px;font-weight:800">Javobsiz qolgan: ${skipped} ta</p></div>
+        <div><h4>Noto'g'ri javoblar (${wrong.length})</h4>${wl}</div></div></td></tr>`;
+    }
+    return h;
+  }).join("");
+
+  $("banList").innerHTML = bans.length ? bans.map((k) => {
+    const [t, name] = k.split("|");
+    return `<div class="bitem"><span>🚫 <span style="text-transform:capitalize">${esc(name)}</span> — <span class="tt">${esc(TEST_NAMES[t] || t)}</span></span>
+      <button class="btn sm blue" data-unban="${esc(k)}">Ruxsat berish</button></div>`;
+  }).join("") : '<div class="empty" style="padding:16px 0">Ban olganlar yo\'q 👍</div>';
+}
+
+$("tbody").onclick = (e) => { const tr = e.target.closest("tr.row"); if (!tr) return; openId = openId === tr.dataset.id ? null : tr.dataset.id; render(); };
+$("tabs").onclick = (e) => { const b = e.target.closest(".tab"); if (!b) return; tab = b.dataset.t; document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b)); render(); };
+$("search").oninput = render; $("status").onchange = render;
+document.querySelectorAll("th[data-s]").forEach((th) => th.onclick = () => {
+  const k = th.dataset.s; dir = sortKey === k ? -dir : (k === "name" || k === "test" ? 1 : -1); sortKey = k;
+  document.querySelectorAll("th[data-s]").forEach((h) => (h.textContent = h.textContent.replace(/ [▲▼]$/, "")));
+  th.textContent += dir === 1 ? " ▲" : " ▼"; render();
+});
+$("refresh").onclick = () => load().catch((e) => alert(e.message));
+$("banList").onclick = async (e) => {
+  const k = e.target.dataset.unban; if (!k) return;
+  e.target.disabled = true;
+  const r = await api({ method: "POST", body: JSON.stringify({ unban: k }) });
+  if (r.ok) load(); else { alert("Xato"); e.target.disabled = false; }
+};
+$("clear").onclick = async () => {
+  if (!confirm("Barcha natijalar va banlar butunlay o'chiriladi. Davom etasizmi?")) return;
+  const r = await api({ method: "DELETE" });
+  if (r.ok) load(); else alert("O'chirib bo'lmadi");
+};
+$("csv").onclick = () => {
+  const head = ["Familiya", "Ism", "Test", "To'g'ri", "Jami", "Foiz", "Baho", "Holat", "Ban sababi", "Vaqt", "Sana"];
+  const data = rows().map((r) => [r.lastName, r.firstName, TEST_NAMES[r.test] || r.testTitle, r.score, r.total, r.percent, r.grade,
+    r.status === "ban" ? "BAN" : "Tugatdi", r.status === "ban" ? r.banDetail : "", fmtDur(r.durationSec), fmtDate(r.date)]);
+  const csv = [head, ...data].map((row) => row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "python-test-natijalar.csv"; a.click();
+};
+setInterval(() => { if (!$("dash").classList.contains("hidden")) load().catch(() => {}); }, 20000);
+if (pw) load().then(enter).catch(() => { sessionStorage.removeItem("ilm_tpw"); pw = ""; });
+</script>
+</body>
+</html>
