@@ -1,50 +1,65 @@
-# Ilmhub Python Test: o'rnatish
+# Ilmhub Python platformasi (v3)
 
-3 ta test × 30 savol = 90 ta savol (9–13 yosh). Natija Telegramga keladi, o'qituvchi paneli `/teacher` manzilida.
+## Nimalar bor
+- **6 ta bosqich:**
+  - har birida 20–24 ta savoldan iborat to'plam;
+  - o'quvchiga tasodifiy **15 tasi** tushadi;
+  - qulf bilan ochiladi: oldingisini tugatgan o'quvchiga keyingisi ochiladi.
+- **Imtihonlar:**
+  - kunlik vazifa (10 savol), haftalik (20), oylik (30);
+  - har biri davr ichida **bir marta** topshiriladi;
+  - savollar hamma bosqichlardan aralash tanlanadi.
+- **Savollar:** jami 135 ta, hammasi Python'da tekshirilgan. Har bir o'quvchida savollar ham, variantlar ham boshqacha tartibda chiqadi.
+- **Kabinet:** jami ball, kunlik seriya 🔥, haftalik reyting va natijalar tarixi.
+- **3 til:** o'zbek (yangi alifbo), rus, ingliz. **Yorug' va qorong'i mavzu.**
+- **Telegram:** har bir natija va ban botga keladi.
+- **O'qituvchi paneli (`/teacher`):**
+  - natijalar, test bo'yicha filtr, Excel;
+  - o'quvchilarning bosqichlari;
+  - banlar va "Ruxsat berish";
+  - imtihonlarni ochish/yopish, bosqich qulfi, o'tish foizi.
 
-## ❗ Eng muhim qoida
-GitHub'ga fayllarni **papkasiz** yuklang. Repository ochilganda darhol `api`, `index.html`, `teacher.html`, `logo.png` ko'rinishi kerak.
-
-## 1. GitHub'ga yuklash
-1. github.com → **New repository** (yangi, bo'sh) → Create.
-2. **uploading an existing file** havolasini bosing.
-3. Zip'dan chiqqan fayllarning **hammasini** belgilang (`api` papkasi bilan birga) va sahifaga **sudrab tashlang**.
-4. **Commit changes**.
-
-## 2. Vercel'ga ulash
-vercel.com → **Add New → Project** → shu repository → **Deploy** (hech narsani o'zgartirmang).
-
-## 3. Sozlamalar (Settings → Environment Variables)
-| Nomi | Qiymati |
+## Ban tizimi
+| Holat | Natija |
 |---|---|
-| `ADMIN_PASSWORD` | o'qituvchi paneli paroli |
-| `TELEGRAM_BOT_TOKEN` | @BotFather bergan token |
-| `TELEGRAM_CHAT_ID` | @userinfobot bergan Id (guruh uchun `-100...`) |
+| Boshqa tab, oyna, ilova yoki AI'ga o'tish; telefonda ekranni bo'lish | darhol BAN |
+| Ctrl+C / V / X, PrintScreen, F12 | darhol BAN |
+| Sahifani yangilash yoki yopish, "orqaga" tugmasi | darhol BAN |
+| Test tugamay internet uzilsa yoki sahifa yopilsa | qayta kirganda BAN |
+| To'liq ekrandan chiqish | 10 soniyalik ogohlantirish; qaytmasa yoki 2-marta chiqsa BAN |
 
-Botingizga kirib **/start** bosishni unutmang. Natijalar guruhga kelsin desangiz, botni guruhga qo'shing.
+## 📷 Kamera nazorati (yangi)
+Yoqish: panelda **Imtihonlar → Kamera nazorati**. Boshida **o'chiq** turadi, chunki sinfdagi kompyuterlarda kamera bo'lmasligi mumkin.
 
-## 4. Baza (ban va panel uchun shart)
-Vercel → loyiha → **Storage → Create Database → Upstash for Redis** → **Connect**.
+- Test boshlanishidan oldin o'quvchi kamerani yoqadi. Yuzi aniqlangandan keyingina testni boshlay oladi.
+- Test davomida kamera burchakda doim yoqiq turadi. Quyidagi holatlarda BAN:
+  - yuz 8 soniya ko'rinmasa;
+  - kadrda 2 kishi bo'lsa;
+  - kadrda telefon bo'lsa;
+  - kamera o'chirilsa.
+- Ban paytida **bitta surat** olinadi. U Telegramga va panelga (📸 belgisi) keladi va 30 kundan so'ng o'chadi.
+- Video yozilmaydi va hech qayerga yuborilmaydi. Aniqlash o'quvchi brauzerining o'zida ishlaydi (Google MediaPipe).
+- Kamera ishlatilishi haqida ota-onalarga oldindan xabar bering.
 
-## 5. Redeploy
-**Deployments → oxirgisi → ⋯ → Redeploy**.
+Ban olgan o'quvchi shu testni qayta boshlay olmaydi. Panelda **Banlar → Ruxsat berish** bosilsa, qayta topshira oladi.
 
-Tekshirish: `https://SAYTINGIZ.vercel.app/teacher` sahifasi ochilsa va parol bilan kirsa, hammasi joyida.
+## GitHub'ga yuklash (yangilash)
+1. Repository → **Add file → Upload files**.
+2. Zip'dan chiqqan **hamma narsani** sahifaga sudrab tashlang. Bunga `api` papkasi ham kiradi; tashqarida boshqa papka bo'lmasin.
+3. **Commit changes**. Bir xil nomli fayllar o'zi almashadi, Vercel esa 1 daqiqada o'zi qayta deploy qiladi.
 
----
+**Environment Variables o'zgarmaydi:** `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` va Upstash (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) avvalgidek qoladi.
 
-## Ban tizimi (3 holat)
-1. **Boshqa oynaga o'tish:** yangi tab, AI, Google, boshqa dastur yoki ilova, brauzerdagi AI panel.
-2. **Nusxa olish:** Ctrl+C / V / X, skrinshot (PrintScreen), F12, Ctrl+U/S/P.
-3. **Testdan chiqish:** sahifani yangilash yoki yopish, «orqaga» tugmasi, to'liq ekrandan chiqish.
+Eski natijalar o'chmaydi: panelda ular **📁 v1** filtrida ko'rinadi.
 
-Ban olgan o'quvchi shu testni (o'sha ism-familiya bilan) qayta boshlay olmaydi. Panelda **«Ruxsat berish»** tugmasi bor.
-
-Telefonda nusxa olish bloklanadi, boshqa ilovaga o'tilsa ban beriladi. iPhone'da to'liq ekran rejimi yo'q, lekin boshqa ilovaga o'tish baribir aniqlanadi.
-
-## Savollarni o'zgartirish
-`api/_questions.js` → `S("mavzu", soniya, "savol", "kod", ["TO'G'RI", "xato", "xato", "xato"])`.
-**Birinchi variant har doim to'g'ri javob.** Saytda variantlar aralashtirib ko'rsatiladi.
+## Savol qo'shish
+`api/_questions.js`:
+```js
+Q("L6", "list", 30, "out", `a = [1, 2]\nprint(a * 2)`, ["[1, 2, 1, 2]", "[2, 4]", "[1, 2]", ERR]),
+```
+- **Birinchi variant har doim to'g'ri.**
+- `"out"` "Ekranga nima chiqadi?" degani, u 3 tilga o'zi tarjima qilinadi.
+- Savol matnini o'zingiz yozmoqchi bo'lsangiz: `{ uz: "...", ru: "...", en: "..." }`.
 
 ## Kompyuterda sinash
-`node dev-server.js` → http://localhost:3000 (panel parol: 1234)
+`node dev-server.js`, keyin http://localhost:3000 ni oching (panel paroli: 1234).

@@ -1,79 +1,62 @@
-// Natijani o'qituvchining Telegramiga chiroyli formatda yuboradi.
+// Natijani o'qituvchining Telegramiga chiroyli formatda yuboradi (yangi o'zbek alifbosi).
+const { TOPICS } = require("./_questions");
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-const GRADE_LABEL = { 5: "a'lo", 4: "yaxshi", 3: "qoniqarli", 2: "qoniqarsiz" };
+const GRADE_LABEL = { 5: "aʼlo", 4: "yaxshi", 3: "qoniqarli", 2: "qoniqarsiz" };
 const GRADE_ICON = { 5: "🏆", 4: "🌟", 3: "👍", 2: "📕" };
-
-function bar(percent) {
-  const full = Math.round(percent / 10);
-  return "🟩".repeat(full) + "⬜".repeat(10 - full);
-}
-
-function tashkentTime(d) {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  }).format(d).replace(/\//g, ".");
-}
+const bar = (p) => { const f = Math.round(p / 10); return "🟩".repeat(f) + "⬜".repeat(10 - f); };
+const time = (d) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d).replace(/\//g, ".");
 
 function formatMessage(r) {
-  const line = "━━━━━━━━━━━━━━━━━━";
-  const mins = Math.floor(r.durationSec / 60), secs = r.durationSec % 60;
-  const topics = Object.entries(r.byTopic)
-    .map(([t, v]) => {
-      const p = v.total ? v.correct / v.total : 0;
-      const dot = p >= 0.8 ? "🟢" : p >= 0.5 ? "🟡" : "🔴";
-      return `${dot} ${esc(t)} — <b>${v.correct}/${v.total}</b>`;
-    }).join("\n");
-
-  const head = r.status === "ban"
-    ? `🚫 <b>BAN — TEST TO'XTATILDI</b>`
-    : `${GRADE_ICON[r.grade]} <b>PYTHON TEST NATIJASI</b>`;
-
-  const banBlock = r.status === "ban"
-    ? `\n⚠️ <b>Sabab:</b> ${esc(r.banLabel)}\n` +
-      `🔎 <i>${esc(r.banDetail)}</i>\n` +
-      `📍 <b>${r.reached}</b>-savolda to'xtatildi\n${line}`
-    : "";
-
-  return [
-    head,
-    line,
-    `👤 <b>O'quvchi:</b> ${esc(r.firstName)} ${esc(r.lastName)}`,
-    `📚 <b>Test:</b> ${esc(r.testTitle)}`,
-    line + banBlock,
-    `✅ To'g'ri: <b>${r.score}</b> / ${r.total}`,
-    `❌ Noto'g'ri: <b>${r.wrongCount}</b>`,
+  const L = "━━━━━━━━━━━━━━━━━━";
+  const m = Math.floor(r.durationSec / 60), s = r.durationSec % 60;
+  const topics = Object.entries(r.byTopic).map(([t, v]) => {
+    const p = v.total ? v.correct / v.total : 0;
+    return `${p >= 0.8 ? "🟢" : p >= 0.5 ? "🟡" : "🔴"} ${esc((TOPICS[t] && TOPICS[t].uz) || t)} — <b>${v.correct}/${v.total}</b>`;
+  }).join("\n");
+  const kind = r.examType === "periodic" ? "🗓 <b>Imtihon:</b>" : "🎯 <b>Bosqich:</b>";
+  const lines = [
+    r.status === "ban" ? "🚫 <b>BAN — TEST TOʻXTATILDI</b>" : `${GRADE_ICON[r.grade]} <b>PYTHON TEST NATIJASI</b>`,
+    L,
+    `👤 <b>Oʻquvchi:</b> ${esc(r.firstName)} ${esc(r.lastName)}`,
+    `${kind} ${esc(r.examTitle)}`,
+    L,
+  ];
+  if (r.status === "ban") lines.push(`⚠️ <b>Sabab:</b> ${esc(r.banLabel)}`, `🔎 <i>${esc(r.banDetail)}</i>`, `📍 <b>${r.reached}</b>-savolda toʻxtatildi`, L);
+  lines.push(
+    `✅ Toʻgʻri: <b>${r.score}</b> / ${r.total}`,
+    `❌ Notoʻgʻri: <b>${r.wrongCount}</b>`,
     `⏰ Javobsiz: <b>${r.skipped}</b>`,
     `📈 Natija: <b>${r.percent}%</b>`,
     bar(r.percent),
-    r.status === "ban" ? `⭐ Baho: <b>2 (ban)</b>` : `⭐ Baho: <b>${r.grade} (${GRADE_LABEL[r.grade]})</b>`,
-    `⏱ Vaqt: <b>${mins} daq ${secs} s</b>`,
-    line,
-    `📌 <b>Mavzular bo'yicha:</b>`,
-    topics,
-    line,
-    `🕒 ${tashkentTime(new Date(r.date))}`,
-  ].join("\n");
+    r.status === "ban" ? "⭐ Baho: <b>2 (ban)</b>" : `⭐ Baho: <b>${r.grade} (${GRADE_LABEL[r.grade]})</b>`,
+    `⏱ Vaqt: <b>${m} daq ${s} s</b>`,
+  );
+  if (r.camera) lines.push(r.snap ? "📷 Kamera nazorati: yoqilgan · surat quyida 👇" : "📷 Kamera nazorati: yoqilgan");
+  if (r.unlocked) lines.push(`🔓 Keyingi bosqich ochildi: <b>${esc(r.unlocked)}</b>`);
+  lines.push(L, "📌 <b>Mavzular boʻyicha:</b>", topics, L, `🕒 ${time(new Date(r.date))}`);
+  return lines.join("\n");
 }
 
-async function sendResult(record) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+async function sendResult(record, snap) {
+  const token = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return false;
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: formatMessage(record), parse_mode: "HTML" }),
     });
-    if (!r.ok) console.error("Telegram xatosi:", await r.text());
+    if (!r.ok) console.error("Telegram:", await r.text());
+    if (snap) {
+      const fd = new FormData();
+      fd.append("chat_id", String(chatId));
+      fd.append("caption", `📸 ${record.status === "ban" ? "Ban paytidagi surat" : "Kamera surati"}: ${record.firstName} ${record.lastName} · ${record.examTitle}`);
+      fd.append("photo", new Blob([Buffer.from(snap.split(",")[1], "base64")], { type: "image/jpeg" }), "snap.jpg");
+      const p = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, { method: "POST", body: fd });
+      if (!p.ok) console.error("Telegram photo:", await p.text());
+    }
     return r.ok;
-  } catch (e) {
-    console.error("Telegram xatosi:", e);
-    return false;
-  }
+  } catch (e) { console.error("Telegram:", e); return false; }
 }
 
 module.exports = { sendResult, formatMessage };

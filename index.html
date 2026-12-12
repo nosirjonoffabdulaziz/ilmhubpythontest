@@ -1,360 +1,395 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#061A4D">
-<title>Python Test · Ilmhub</title>
+<title>Ilmhub Python</title>
 <link rel="icon" href="/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("ilm_theme")||"dark"}catch(e){}</script>
 <style>
-:root{
-  --navy:#061A4D; --navy2:#0B2668; --navy3:#12317f; --blue:#0146D1; --blue2:#1f5ff0;
-  --yellow:#FFC928; --yellow2:#F2B705; --white:#fff; --ink:#0d1b3e; --muted:#5d6b8a;
-  --line:#e2e8f5; --soft:#f3f6fd; --ok:#16a34a; --bad:#e23b3b;
-  --r:20px; --shadow:0 20px 50px -20px rgba(3,15,50,.45);
-  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-}
+:root{--blue:#0146D1;--blue2:#2a66ff;--yellow:#FFC928;--yellow2:#F2B705;--ok:#16a34a;--bad:#e23b3b;--warn:#e0a100;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--r:22px}
+[data-theme=dark]{--page:#061A4D;--card:#0d2263;--card2:#132b75;--text:#eef3ff;--muted:#9fb0dc;--line:rgba(255,255,255,.1);--soft:rgba(255,255,255,.06);
+  --head:rgba(6,26,77,.86);--shadow:0 22px 50px -22px rgba(0,0,0,.7);--chip:#1b3a8f;--chipt:#cfe0ff;--input:rgba(255,255,255,.07)}
+[data-theme=light]{--page:#eef3ff;--card:#ffffff;--card2:#f5f8ff;--text:#0d1b3e;--muted:#5d6b8a;--line:#e2e8f5;--soft:#f1f5fd;
+  --head:rgba(255,255,255,.88);--shadow:0 18px 40px -22px rgba(13,40,110,.35);--chip:#e6eeff;--chipt:#0146D1;--input:#f3f6fd}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
-  background:var(--navy);min-height:100vh;min-height:100dvh;overflow-x:hidden}
-button{font-family:inherit}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--page);min-height:100dvh;overflow-x:hidden;transition:background .3s,color .3s}
+button,input,select{font-family:inherit}
 .hidden{display:none!important}
-
-/* ---------- fon ---------- */
-.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
-  background:radial-gradient(1200px 600px at 85% -10%,#1f4fd8 0%,transparent 60%),
-             radial-gradient(900px 500px at -10% 110%,#0a3bb8 0%,transparent 60%),
-             linear-gradient(160deg,#061A4D 0%,#0B2668 55%,#061A4D 100%)}
-.bg::before{content:"";position:absolute;inset:0;
-  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.5px);background-size:26px 26px;
-  mask-image:linear-gradient(180deg,#000 0%,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 85%)}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:float 14s ease-in-out infinite}
-.blob.y{width:340px;height:340px;background:var(--yellow);top:8%;left:-120px}
-.blob.b{width:420px;height:420px;background:var(--blue2);bottom:-160px;right:-120px;animation-delay:-6s}
+body[data-view=quizView] #langSel,body[data-view=quizView] #themeBtn,body[data-view=quizView] #logoutBtn{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+[data-theme=dark] .bg{background:radial-gradient(1100px 600px at 85% -10%,#1f4fd8 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0a3bb8 0%,transparent 60%),linear-gradient(160deg,#061A4D,#0B2668 55%,#061A4D)}
+[data-theme=light] .bg{background:radial-gradient(900px 500px at 90% -10%,#cfe0ff 0%,transparent 60%),radial-gradient(800px 500px at -10% 110%,#fff1c4 0%,transparent 60%),#eef3ff}
+.bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--line) 1px,transparent 1.5px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.28;animation:float 14s ease-in-out infinite}
+.blob.y{width:340px;height:340px;background:var(--yellow);top:8%;left:-120px}.blob.b{width:420px;height:420px;background:var(--blue2);bottom:-160px;right:-120px;animation-delay:-6s}
 @keyframes float{50%{transform:translate(40px,-30px) scale(1.08)}}
 
-/* ---------- header ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:16px clamp(16px,4vw,40px);color:#fff;position:relative;z-index:2}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:20px;letter-spacing:.2px}
-.logo{width:46px;height:46px;border-radius:14px;overflow:hidden;background:var(--blue);flex-shrink:0;
-  box-shadow:0 0 0 3px rgba(255,255,255,.12),0 8px 20px -6px rgba(0,0,0,.5)}
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px clamp(14px,4vw,36px);background:var(--head);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top.clear{background:transparent;border-color:transparent;backdrop-filter:none;position:relative}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:18px;min-width:0}
+.brand small{display:block;font-size:11px;font-weight:800;color:var(--yellow2);letter-spacing:2px;text-transform:uppercase}
+[data-theme=dark] .brand small{color:var(--yellow)}
+.logo{width:42px;height:42px;border-radius:13px;overflow:hidden;background:var(--blue);flex-shrink:0;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
-.brand small{display:block;font-size:12px;font-weight:700;color:var(--yellow);letter-spacing:2px;text-transform:uppercase}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#dfe7ff;font-weight:700;font-size:14px}
+.tools{display:flex;align-items:center;gap:8px}
+.ibtn{height:40px;min-width:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.ibtn:hover{border-color:var(--blue2)}
+select.ibtn{appearance:none;-webkit-appearance:none;padding:0 12px;text-align:center}
+select.ibtn option{color:#0d1b3e}
+.who{font-weight:900;font-size:14px;text-align:right;line-height:1.2}.who small{display:block;color:var(--yellow2);font-size:11px}[data-theme=dark] .who small{color:var(--yellow)}
 
-/* ---------- home ---------- */
-.home{max-width:1120px;margin:0 auto;padding:10px clamp(16px,4vw,40px) 50px;
-  display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:center;min-height:calc(100dvh - 80px)}
-.hero h1{color:#fff;font-size:clamp(34px,5.4vw,62px);line-height:1.04;margin:14px 0 16px;font-weight:900;letter-spacing:-.5px}
-.hero h1 .hl{color:var(--yellow);position:relative;white-space:nowrap}
-.hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:10px;background:rgba(255,201,40,.25);border-radius:6px;z-index:-1}
-.hero p{color:#c4d0f2;font-size:clamp(16px,1.6vw,19px);line-height:1.6;margin:0 0 26px;max-width:520px}
+/* common */
+.wrap{max-width:1140px;margin:0 auto;padding:18px clamp(14px,4vw,36px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(18px,2.6vw,28px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;padding:14px 22px;border-radius:15px;font-weight:900;font-size:16px;color:#061A4D;
+  background:linear-gradient(180deg,#ffd54d,var(--yellow));box-shadow:0 5px 0 var(--yellow2),0 12px 24px -10px rgba(242,183,5,.6);transition:.12s}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--yellow2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.blue{color:#fff;background:linear-gradient(180deg,#2a66ff,var(--blue));box-shadow:0 5px 0 #0034a0,0 12px 24px -10px rgba(1,70,209,.6)}
+.btn.blue:active{box-shadow:0 1px 0 #0034a0}
+.btn.ghost{background:var(--soft);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:12px;box-shadow:0 3px 0 var(--yellow2)}
+.btn.wide{width:100%}
+.err{color:var(--bad);font-weight:800;font-size:14px;min-height:20px;margin-top:10px}
+.chip{display:inline-block;font-size:12px;font-weight:900;color:var(--chipt);background:var(--chip);padding:5px 11px;border-radius:99px}
+.spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--blue2);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:#061A4D;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.15);max-width:90vw;text-align:center}
+
+/* login */
+.home{max-width:1140px;margin:0 auto;padding:10px clamp(14px,4vw,36px) 50px;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:center;min-height:calc(100dvh - 80px)}
+.hero h1{font-size:clamp(34px,5.2vw,60px);line-height:1.05;margin:14px 0 16px;font-weight:900;letter-spacing:-.5px}
+.hero h1 .hl{color:var(--yellow2);display:block}[data-theme=dark] .hero h1 .hl{color:var(--yellow)}
+.hero p{color:var(--muted);font-size:clamp(16px,1.6vw,19px);line-height:1.6;margin:0 0 24px;max-width:520px;font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-weight:800;font-size:14px}
 .stats{display:flex;flex-wrap:wrap;gap:12px}
-.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 18px;min-width:120px;backdrop-filter:blur(6px)}
-.stat b{display:block;color:var(--yellow);font-size:28px;font-weight:900;line-height:1}
-.stat span{color:#c4d0f2;font-size:13px;font-weight:700}
-.code-float{margin-top:28px;background:rgba(3,12,40,.55);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px;
-  font:500 14px/1.7 var(--mono);color:#dbe4ff;max-width:420px;box-shadow:var(--shadow);white-space:pre;overflow-x:auto}
-.code-float .dots{white-space:normal}
-.code-float .dots{display:flex;gap:6px;margin-bottom:10px}.code-float .dots i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
-.code-float .dots i:nth-child(2){background:#febc2e}.code-float .dots i:nth-child(3){background:#28c840}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 18px;min-width:118px}
+.stat b{display:block;color:var(--yellow2);font-size:28px;font-weight:900;line-height:1}[data-theme=dark] .stat b{color:var(--yellow)}
+.stat span{color:var(--muted);font-size:13px;font-weight:800}
+.panel{position:relative}
+.panel h2{margin:0 0 16px;font-size:24px;font-weight:900}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:12px 0 6px}
+.field input{width:100%;padding:14px 16px;font:800 16px Nunito,sans-serif;color:var(--text);background:var(--input);border:2px solid transparent;border-radius:14px;outline:none;transition:.15s}
+.field input:focus{border-color:var(--blue2);box-shadow:0 0 0 4px rgba(42,102,255,.15)}
+.note{font-size:13px;color:var(--muted);font-weight:700;margin:12px 0 18px;line-height:1.5}
 
-.panel{background:#fff;border-radius:28px;padding:clamp(22px,3vw,34px);box-shadow:var(--shadow);position:relative}
-.panel::before{content:"";position:absolute;inset:-2px;border-radius:30px;z-index:-1;
-  background:linear-gradient(135deg,var(--yellow),transparent 40%,transparent 60%,var(--blue2))}
-.step{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;margin:0 0 14px}
-.step .n{width:28px;height:28px;border-radius:9px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-size:14px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:0 0 6px}
-.field input{width:100%;padding:14px 16px;font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--soft);
-  border:2px solid transparent;border-radius:14px;outline:none;transition:.15s}
-.field input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(1,70,209,.12)}
-.tests{display:grid;gap:10px;margin:22px 0 0}
-.tcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;
-  border:2px solid var(--line);background:#fff;cursor:pointer;transition:.15s;color:var(--ink)}
-.tcard:hover{border-color:#b9c8ee;transform:translateY(-1px)}
-.tcard .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex-shrink:0;background:var(--soft)}
-.tcard b{display:block;font-size:17px;font-weight:900}
-.tcard span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:2px}
-.tcard .cnt{margin-left:auto;font-size:12px;font-weight:900;color:var(--blue);background:#e8efff;padding:5px 10px;border-radius:99px;white-space:nowrap}
-.tcard.sel{border-color:var(--blue);background:linear-gradient(0deg,#f2f6ff,#fff);box-shadow:0 0 0 4px rgba(1,70,209,.1)}
-.tcard.sel .ic{background:var(--blue)}
-.tcard.sel .cnt{background:var(--yellow);color:var(--navy)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;
-  padding:16px 26px;border-radius:16px;font-weight:900;font-size:17px;transition:.15s;color:var(--navy);
-  background:linear-gradient(180deg,#ffd54d,var(--yellow));box-shadow:0 6px 0 var(--yellow2),0 12px 24px -8px rgba(242,183,5,.6)}
-.btn:hover{filter:brightness(1.03);transform:translateY(-1px)}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--yellow2)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:grayscale(.3)}
-.btn.blue{color:#fff;background:linear-gradient(180deg,#2a66ff,var(--blue));box-shadow:0 6px 0 #0034a0,0 12px 24px -8px rgba(1,70,209,.6)}
-.btn.blue:active{box-shadow:0 2px 0 #0034a0}
-.btn.wide{width:100%;margin-top:22px}
-.err{color:var(--bad);font-weight:800;font-size:14px;min-height:20px;margin-top:12px}
+/* dashboard */
+.greet{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 18px}
+.greet h1{margin:0;font-size:clamp(26px,3.6vw,36px);font-weight:900}.greet p{margin:4px 0 0;color:var(--muted);font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+.kpi{border-radius:20px;padding:16px 18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .v{font-size:30px;font-weight:900;line-height:1.1}.kpi .l{font-size:13px;font-weight:800;color:var(--muted)}
+.kpi .ic{position:absolute;right:12px;top:10px;font-size:26px;opacity:.9}
+.kpi.y{background:linear-gradient(135deg,#FFC928,#ffdf73);color:#061A4D;border:0}.kpi.y .l{color:#5c4600}
+.kpi.n{background:linear-gradient(135deg,#0B2668,#0146D1);color:#fff;border:0}.kpi.n .l{color:#c4d0f2}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:8px 0 12px;flex-wrap:wrap}
+.sec h2{margin:0;font-size:22px;font-weight:900}.sec span{color:var(--muted);font-weight:800;font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.lv{position:relative;border-radius:22px;padding:18px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-height:190px;transition:.15s}
+.lv .top2{display:flex;align-items:center;gap:12px}
+.lv .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--soft);flex-shrink:0}
+.lv .n{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.lv h3{margin:2px 0 0;font-size:19px;font-weight:900}
+.lv .sub{font:600 12.5px var(--mono);color:var(--muted)}
+.lv .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lv .cnt{font-size:13px;font-weight:800;color:var(--muted)}
+.lv.open{border-color:var(--yellow);box-shadow:0 0 0 4px rgba(255,201,40,.15),var(--shadow)}
+.lv.open .ico{background:var(--yellow)}
+.lv.passed .ico{background:rgba(22,163,74,.15)}
+.lv.locked{opacity:.55}.lv.locked .ico{filter:grayscale(1)}
+.lv.banned{border-color:rgba(226,59,59,.6)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;font-weight:900;font-size:13px}
+.badge.ok{background:rgba(22,163,74,.14);color:var(--ok)}.badge.bad{background:rgba(226,59,59,.14);color:var(--bad)}.badge.mute{background:var(--soft);color:var(--muted)}
+.lv .line{position:absolute;left:50%;bottom:-16px;width:2px;height:14px;background:var(--line)}
+.exams{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.ex{border-radius:22px;padding:18px;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.ex .ico{font-size:30px}.ex h3{margin:0;font-size:19px;font-weight:900}.ex .meta{color:var(--muted);font-weight:800;font-size:13px}
+.ex .foot{margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);font-weight:800}
+.row:last-child{border-bottom:0}
+.row .rk{width:34px;text-align:center;font-weight:900;font-size:18px}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.me{background:rgba(255,201,40,.12);border-radius:12px}
+.row .pt{font-weight:900}
+.g{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:900;font-size:14px}
+.g5{background:rgba(22,163,74,.15);color:var(--ok)}.g4{background:rgba(42,102,255,.15);color:var(--blue2)}.g3{background:rgba(224,161,0,.15);color:var(--warn)}.g2{background:rgba(226,59,59,.15);color:var(--bad)}
+.empty{color:var(--muted);font-weight:800;text-align:center;padding:22px 0}
 
-/* ---------- modal ---------- */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(3,10,35,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
-.mbox{background:#fff;border-radius:26px;max-width:560px;width:100%;padding:clamp(20px,3vw,30px);box-shadow:var(--shadow);animation:pop .25s ease}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(3,10,35,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.mbox{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:26px;max-width:560px;width:100%;padding:clamp(20px,3vw,28px);box-shadow:var(--shadow);animation:pop .25s ease}
 @keyframes pop{from{transform:scale(.94);opacity:0}}
-.mbox h2{margin:0 0 6px;font-size:24px;font-weight:900}
-.mbox p.lead{margin:0 0 18px;color:var(--muted);font-weight:700}
-.rule{display:flex;gap:14px;padding:13px 14px;border-radius:16px;background:#fff4f4;border:1.5px solid #ffd9d9;margin-bottom:10px}
-.rule .ic{font-size:24px;line-height:1}
-.rule b{display:block;font-weight:900;color:#b42323}
-.rule span{font-size:14px;color:#6b3b3b;font-weight:700}
-.info{display:flex;gap:14px;padding:13px 14px;border-radius:16px;background:#f2f6ff;border:1.5px solid #dbe5ff;margin-bottom:10px}
-.info span{font-size:14px;color:#2b3f73;font-weight:700}
+.mbox h2{margin:0 0 6px;font-size:23px;font-weight:900}.mbox .lead{margin:0 0 16px;color:var(--muted);font-weight:700}
+.rule{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(226,59,59,.09);border:1.5px solid rgba(226,59,59,.25);margin-bottom:9px}
+.rule .i{font-size:22px}.rule b{display:block;font-weight:900;color:var(--bad)}.rule span{font-size:14px;font-weight:700;color:var(--muted)}
+.info{display:flex;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(42,102,255,.1);border:1.5px solid rgba(42,102,255,.25);font-size:14px;font-weight:700}
 .agree{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-weight:800;cursor:pointer;user-select:none}
 .agree input{width:22px;height:22px;accent-color:var(--blue)}
-.mact{display:flex;gap:10px;margin-top:16px}
-.mact .btn{flex:1}
-.btn.ghost{background:#eef2fb;color:var(--navy);box-shadow:none}
-
-.count{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--navy)}
+.mact{display:flex;gap:10px;margin-top:14px}.mact .btn{flex:1}
+.count{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#061A4D}
 .count b{font-size:min(40vw,220px);font-weight:900;color:var(--yellow);animation:cnt 1s ease infinite}
 @keyframes cnt{from{transform:scale(1.4);opacity:0}30%{transform:scale(1);opacity:1}}
 
-/* ---------- quiz ---------- */
-.qtop{position:sticky;top:0;z-index:5;background:rgba(6,26,77,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08)}
-.qtop .top{padding-top:10px;padding-bottom:10px}
-.qtop .brand{font-size:16px}.qtop .logo{width:38px;height:38px;border-radius:11px}
-.who{color:#fff;font-weight:800;text-align:right;font-size:14px;line-height:1.25}
-.who small{display:block;color:var(--yellow);font-size:12px}
-.prog{height:6px;background:rgba(255,255,255,.12)}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),#ffe27a);transition:width .35s;border-radius:0 6px 6px 0}
-.quiz{max-width:860px;margin:0 auto;padding:22px clamp(12px,3vw,24px) 40px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.qcard{background:#fff;border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:var(--shadow);animation:slide .3s ease}
+/* quiz */
+.qbar{height:6px;background:var(--line)}.qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),#ffe27a);transition:width .35s}
+.quiz{max-width:860px;margin:0 auto;padding:20px clamp(12px,3vw,24px) 40px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.qcard{animation:slide .3s ease}
 @keyframes slide{from{transform:translateY(12px);opacity:0}}
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.qnum{font-weight:900;color:var(--muted);font-size:15px}
-.qnum b{color:var(--navy);font-size:22px}
-.chip{display:inline-block;margin-top:4px;font-size:12px;font-weight:900;color:var(--blue);background:#e8efff;padding:5px 11px;border-radius:99px}
-.timer{position:relative;width:74px;height:74px;flex-shrink:0}
-.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
-.timer circle{fill:none;stroke-width:8}
-.timer .tb{stroke:#edf1fa}.timer .tf{stroke:var(--yellow);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
-.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--navy)}
+.qnum{font-weight:900;color:var(--muted);font-size:15px}.qnum b{color:var(--text);font-size:22px}
+.timer{position:relative;width:72px;height:72px;flex-shrink:0}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}.timer circle{fill:none;stroke-width:8}
+.timer .tb{stroke:var(--line)}.timer .tf{stroke:var(--yellow);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900}
 .timer.warn .tf{stroke:var(--bad)}.timer.warn b{color:var(--bad);animation:beat .5s ease infinite alternate}
 @keyframes beat{to{transform:scale(1.15)}}
 .qtext{font-size:clamp(19px,2.4vw,24px);font-weight:900;line-height:1.35;margin:0 0 16px}
-pre.code{background:linear-gradient(160deg,#0a1d55,#061A4D);color:#e6ecff;padding:18px 20px;border-radius:18px;margin:0 0 18px;
-  font:500 clamp(14px,1.8vw,16.5px)/1.65 var(--mono);overflow-x:auto;border-left:5px solid var(--yellow);white-space:pre}
+pre.code{background:linear-gradient(160deg,#0a1d55,#061436);color:#e6ecff;padding:18px 20px;border-radius:18px;margin:0 0 18px;font:500 clamp(14px,1.8vw,16.5px)/1.65 var(--mono);overflow-x:auto;border-left:5px solid var(--yellow);white-space:pre}
 .kw{color:#ffcf4a;font-weight:700}.fn{color:#7fb2ff}.st{color:#9ef0a5}.nu{color:#ff9e7a}.me{color:#c7a6ff}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opt{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:16px;border:2px solid var(--line);background:#fff;
-  cursor:pointer;text-align:left;font:700 16px var(--mono);color:var(--ink);transition:.12s;min-height:62px;word-break:break-word}
-.opt:hover{border-color:#b9c8ee;background:#fafcff}
-.opt .L{width:34px;height:34px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex-shrink:0;
-  font:900 15px Nunito,sans-serif;color:var(--muted);transition:.12s}
-.opt.sel{border-color:var(--blue);background:#eef4ff;box-shadow:0 0 0 4px rgba(1,70,209,.1)}
+.opt{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card2);cursor:pointer;text-align:left;font:700 16px var(--mono);color:var(--text);transition:.12s;min-height:62px;word-break:break-word}
+.opt:hover{border-color:var(--blue2)}
+.opt .L{width:34px;height:34px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex-shrink:0;font:900 15px Nunito,sans-serif;color:var(--muted)}
+.opt.sel{border-color:var(--blue2);background:rgba(42,102,255,.14);box-shadow:0 0 0 4px rgba(42,102,255,.14)}
 .opt.sel .L{background:var(--blue);color:#fff}
 .qfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
 .hint{font-size:13px;color:var(--muted);font-weight:800}
-.shield{display:inline-flex;align-items:center;gap:6px;color:#9fb3e8;font-size:13px;font-weight:800;margin:14px auto 0;justify-content:center;width:100%}
+.shield{text-align:center;color:var(--muted);font-size:13px;font-weight:800;margin-top:14px}
 
-/* ---------- natija / ban ---------- */
-.center{max-width:620px;margin:0 auto;padding:30px 16px 50px}
-.rcard{background:#fff;border-radius:28px;padding:clamp(22px,4vw,36px);box-shadow:var(--shadow);text-align:center;animation:pop .35s ease}
-.rcard h2{margin:0;font-size:clamp(24px,4vw,30px);font-weight:900}
-.rcard .sub{color:var(--muted);font-weight:700;margin:6px 0 18px}
-.ring{width:190px;height:190px;margin:6px auto 16px;border-radius:50%;display:grid;place-items:center}
-.ring>div{width:154px;height:154px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center}
+/* result / ban */
+.center{max-width:620px;margin:0 auto;padding:26px 16px 50px}
+.rcard{text-align:center;animation:pop .35s ease}
+.rcard h2{margin:0;font-size:clamp(24px,4vw,30px);font-weight:900}.rcard .sub{color:var(--muted);font-weight:800;margin:6px 0 16px}
+.ring{width:186px;height:186px;margin:6px auto 16px;border-radius:50%;display:grid;place-items:center}
+.ring>div{width:150px;height:150px;border-radius:50%;background:var(--card);display:grid;place-items:center;align-content:center}
 .ring b{font-size:44px;font-weight:900;line-height:1}.ring span{color:var(--muted);font-weight:800}
-.grade{display:inline-block;padding:8px 18px;border-radius:99px;font-weight:900;font-size:17px;margin-bottom:18px}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.trio div{background:var(--soft);border-radius:16px;padding:12px 6px}
-.trio b{display:block;font-size:24px;font-weight:900}.trio span{font-size:12px;font-weight:800;color:var(--muted)}
+.grade{display:inline-block;padding:8px 18px;border-radius:99px;font-weight:900;font-size:17px;margin-bottom:16px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.trio div{background:var(--soft);border-radius:16px;padding:12px 6px}.trio b{display:block;font-size:24px;font-weight:900}.trio span{font-size:12px;font-weight:800;color:var(--muted)}
 .tl{text-align:left}
 .tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800}
-.tr .bar{grid-column:1/-1;height:8px;background:#edf1fa;border-radius:99px;overflow:hidden}
-.tr .bar i{display:block;height:100%;border-radius:99px}
-.sent{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:var(--ok);font-weight:900}
+.tr .bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}.tr .bar i{display:block;height:100%;border-radius:99px}
+.unl{margin:16px 0 0;padding:14px;border-radius:16px;background:rgba(22,163,74,.12);color:var(--ok);font-weight:900;font-size:17px}
+.need{margin:16px 0 0;padding:14px;border-radius:16px;background:rgba(224,161,0,.12);color:var(--warn);font-weight:900}
+.ract{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .bancard{border-top:8px solid var(--bad)}
 .banic{font-size:76px;line-height:1;margin:6px 0 10px;animation:shake .5s ease 2}
 @keyframes shake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-.banreason{background:#fff1f1;border:2px solid #ffd2d2;color:#a11d1d;border-radius:16px;padding:14px;font-weight:800;margin:14px 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:var(--navy);color:#fff;
-  padding:12px 18px;border-radius:14px;font-weight:800;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.15);max-width:90vw;text-align:center}
-.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:70;pointer-events:none;animation:fall linear forwards}
+.banreason{background:rgba(226,59,59,.1);border:2px solid rgba(226,59,59,.3);color:var(--bad);border-radius:16px;padding:14px;font-weight:800;margin:14px 0}
+.sent{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:var(--ok);font-weight:900}
+.fswarn{position:fixed;inset:0;z-index:80;background:rgba(120,10,10,.88);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;text-align:center;color:#fff}
+.fswarn .big{font-size:90px;font-weight:900;line-height:1;color:var(--yellow)}
+.fswarn h2{font-size:26px;margin:10px 0}.fswarn p{font-weight:700;font-size:17px;margin:0 0 20px}
+.camsec{margin-top:12px;padding:12px;border-radius:16px;border:1.5px solid rgba(42,102,255,.3);background:rgba(42,102,255,.06);display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.camsec b{display:block;font-weight:900;margin-bottom:6px}
+.camwrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#061436;display:grid;place-items:center;color:#9fb0dc;font-size:30px}
+.camwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.camst{font-size:14px;font-weight:800;color:var(--muted);margin:4px 0 8px;min-height:20px}
+.camst.ok{color:var(--ok)}.camst.bad{color:var(--bad)}
+.camfloat{position:fixed;right:14px;bottom:14px;z-index:55;width:170px;padding:6px;border-radius:16px;background:var(--card);border:2px solid var(--ok);box-shadow:var(--shadow)}
+.camfloat.warn{border-color:var(--bad);animation:beat .5s ease infinite alternate}
+.camfloat .lbl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;padding:5px 4px 1px}
+.camdot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.25)}
+.camfloat.warn .camdot{background:var(--bad);box-shadow:0 0 0 3px rgba(226,59,59,.25)}
+@media (max-width:620px){.camfloat{width:110px;right:8px;bottom:8px}.camsec{grid-template-columns:1fr}}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:95;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.spinner{width:22px;height:22px;border:3px solid #dbe4ff;border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
-@keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- moslashuvchan ---------- */
-@media (max-width:900px){
-  .home{grid-template-columns:1fr;min-height:auto;padding-top:0}
-  .hero{text-align:center}.hero p{margin-left:auto;margin-right:auto}.stats{justify-content:center}
-  .code-float{display:none}
-}
-@media (max-width:600px){
-  .opts{grid-template-columns:1fr}
-  .row2{grid-template-columns:1fr}
-  .top .pill{display:none}
-  .stat{min-width:0;flex:1;padding:12px}.stat b{font-size:22px}
-  .timer{width:62px;height:62px}.timer b{font-size:19px}
-  .qfoot .btn{width:100%}
-  .hint{width:100%;text-align:center}
-  .tcard .cnt{display:none}
+@media (max-width:960px){.levels,.exams{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media (max-width:900px){.home{grid-template-columns:1fr;min-height:auto}.hero{text-align:center}.hero p{margin-left:auto;margin-right:auto}.stats{justify-content:center}}
+@media (max-width:620px){
+  .levels,.exams{grid-template-columns:1fr}.lv{min-height:0}
+  .opts{grid-template-columns:1fr}.qfoot .btn{width:100%}.hint{width:100%;text-align:center}
+  .brand .bt{display:none}.who{display:none}.timer{width:62px;height:62px}.timer b{font-size:19px}
+  .stat{flex:1;min-width:0;padding:12px}.stat b{font-size:22px}.kpi .v{font-size:24px}
 }
 </style>
 </head>
 <body>
 <div class="bg"><div class="blob y"></div><div class="blob b"></div></div>
 
-<!-- ===================== BOSH SAHIFA ===================== -->
-<div id="homeView">
-  <header class="top">
-    <div class="brand"><div class="logo"><img src="/logo.png" alt="logo"></div><div><small>Ilmhub</small>Python Test</div></div>
-    <div class="pill">🛡️ Halol test tizimi</div>
-  </header>
-  <main class="home">
-    <section class="hero">
-      <span class="pill">🐍 9–13 yoshlilar uchun</span>
-      <h1>Python bilimingizni <span class="hl">sinab ko'ring!</span></h1>
-      <p>3 ta test, har birida 30 ta savol. Har bir savolga 20–40 soniya vaqt beriladi. Natijangiz o'qituvchiga darhol yuboriladi.</p>
-      <div class="stats">
-        <div class="stat"><b>3</b><span>ta test</span></div>
-        <div class="stat"><b>90</b><span>ta savol</span></div>
-        <div class="stat"><b>20–40</b><span>soniya / savol</span></div>
-      </div>
-      <div class="code-float"><div class="dots"><i></i><i></i><i></i></div><div id="heroCode"></div></div>
-    </section>
+<!-- ============ HEADER ============ -->
+<header class="top clear" id="topbar">
+  <div class="brand"><div class="logo"><img src="/logo.png" alt=""></div><div class="bt"><small>Ilmhub</small><span data-i="brand_sub"></span></div></div>
+  <div class="tools">
+    <div class="who hidden" id="whoBox"><span id="whoName"></span><small id="whoSub"></small></div>
+    <select class="ibtn" id="langSel" aria-label="Til"><option value="uz">🇺🇿 UZ</option><option value="ru">🇷🇺 RU</option><option value="en">🇬🇧 EN</option></select>
+    <button class="ibtn" id="themeBtn" aria-label="Theme">🌙</button>
+    <button class="ibtn hidden" id="logoutBtn" data-i="logout"></button>
+  </div>
+</header>
 
-    <section class="panel">
-      <div class="step"><span class="n">1</span> Ism va familiyangiz</div>
-      <div class="row2">
-        <div class="field"><label for="fn">Ism</label><input id="fn" maxlength="40" placeholder="Masalan: Aziz" autocomplete="off"></div>
-        <div class="field"><label for="ln">Familiya</label><input id="ln" maxlength="40" placeholder="Masalan: Karimov" autocomplete="off"></div>
-      </div>
-      <div class="step" style="margin-top:24px"><span class="n">2</span> Testni tanlang</div>
-      <div class="tests" id="testList" style="margin-top:0"></div>
-      <div class="err" id="homeErr"></div>
-      <button class="btn wide" id="goBtn">Davom etish →</button>
-    </section>
-  </main>
-</div>
+<!-- ============ KIRISH ============ -->
+<main class="home" id="loginView">
+  <section class="hero">
+    <span class="pill" data-i="hero_badge"></span>
+    <h1><span data-i="hero_1"></span> <span class="hl" data-i="hero_2"></span></h1>
+    <p data-i="hero_text"></p>
+    <div class="stats">
+      <div class="stat"><b>6</b><span data-i="stat_levels"></span></div>
+      <div class="stat"><b>135</b><span data-i="stat_questions"></span></div>
+      <div class="stat"><b>20–40</b><span data-i="stat_sec"></span></div>
+    </div>
+  </section>
+  <section class="card panel">
+    <h2 data-i="login_title"></h2>
+    <form id="loginForm" autocomplete="off">
+      <div class="field"><label for="fn" data-i="first"></label><input id="fn" maxlength="40" data-ph="ph_first"></div>
+      <div class="field"><label for="ln" data-i="last"></label><input id="ln" maxlength="40" data-ph="ph_last"></div>
+      <p class="note" data-i="login_hint"></p>
+      <button class="btn wide" type="submit" id="loginBtn" data-i="login_btn"></button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </section>
+</main>
 
-<!-- ===================== QOIDALAR ===================== -->
+<!-- ============ KABINET ============ -->
+<main class="wrap hidden" id="dashView">
+  <div class="greet"><div><h1 id="hello"></h1><p data-i="hello_sub"></p></div></div>
+  <div class="kpis">
+    <div class="kpi n"><div class="ic">⭐</div><div class="v" id="kPts">0</div><div class="l" data-i="st_points"></div></div>
+    <div class="kpi y"><div class="ic">🎯</div><div class="v" id="kLv">0/6</div><div class="l" data-i="st_levels"></div></div>
+    <div class="kpi"><div class="ic">🔥</div><div class="v" id="kStreak">0</div><div class="l" data-i="st_streak"></div></div>
+    <div class="kpi"><div class="ic">🏅</div><div class="v" id="kRank">—</div><div class="l" data-i="st_rank"></div></div>
+  </div>
+  <div class="err" id="dashErr"></div>
+  <div class="sec"><h2 data-i="sec_levels"></h2><span data-i="sec_levels_sub"></span></div>
+  <div class="levels" id="levels"></div>
+  <div class="sec"><h2 data-i="sec_exams"></h2><span data-i="sec_exams_sub"></span></div>
+  <div class="exams" id="exams"></div>
+  <div class="two">
+    <div class="card"><div class="sec"><h2 data-i="sec_board"></h2></div><div id="board"></div></div>
+    <div class="card"><div class="sec"><h2 data-i="sec_hist"></h2></div><div id="hist"></div></div>
+  </div>
+</main>
+
+<!-- ============ QOIDALAR ============ -->
 <div class="modal hidden" id="rulesModal">
   <div class="mbox">
-    <h2>⚠️ Test qoidalari</h2>
-    <p class="lead">Quyidagi 3 holatda test <b>darhol to'xtatiladi (BAN)</b> va natija o'qituvchiga yuboriladi:</p>
-    <div class="rule"><div class="ic">🔀</div><div><b>1. Boshqa oynaga o'tish</b><span>Yangi tab ochish, Google, ChatGPT yoki boshqa AI, boshqa dastur yoki ilovaga o'tish</span></div></div>
-    <div class="rule"><div class="ic">📋</div><div><b>2. Nusxa olish / qo'yish</b><span>Ctrl+C, Ctrl+V, Ctrl+X, skrinshot, F12 (dasturchi oynasi)</span></div></div>
-    <div class="rule"><div class="ic">🚪</div><div><b>3. Testdan chiqish</b><span>Sahifani yangilash, yopish, «orqaga» tugmasi, to'liq ekrandan chiqish (Esc)</span></div></div>
-    <div class="info"><div class="ic">⏱️</div><span>Har bir savolga alohida vaqt beriladi. Vaqt tugasa, keyingi savolga o'tiladi. Oldingi savolga qaytib bo'lmaydi.</span></div>
-    <label class="agree"><input type="checkbox" id="agree"> Qoidalarni o'qidim va roziman</label>
-    <div class="mact">
-      <button class="btn ghost" id="rulesBack">Ortga</button>
-      <button class="btn blue" id="startBtn" disabled>Testni boshlash 🚀</button>
-    </div>
+    <h2 data-i="rules_title"></h2>
+    <p class="lead" id="rulesExam"></p>
+    <p class="lead" data-i="rules_lead"></p>
+    <div class="rule"><div class="i">🔀</div><div><b data-i="r1_t"></b><span data-i="r1_d"></span></div></div>
+    <div class="rule"><div class="i">📋</div><div><b data-i="r2_t"></b><span data-i="r2_d"></span></div></div>
+    <div class="rule"><div class="i">🚪</div><div><b data-i="r3_t"></b><span data-i="r3_d"></span></div></div>
+    <div class="rule hidden" id="rule4"><div class="i">📷</div><div><b data-i="r4_t"></b><span data-i="r4_d"></span></div></div>
+    <div class="info"><div>⏱️</div><span data-i="r_info"></span></div>
+    <div class="camsec hidden" id="camSec"><div class="camwrap" id="camWrapModal">📷</div>
+      <div><b data-i="cam_title"></b><div class="camst" id="camSt"></div><button class="btn ghost sm" id="camBtn" data-i="cam_on"></button></div></div>
+    <label class="agree"><input type="checkbox" id="agree"> <span data-i="agree"></span></label>
+    <div class="err" id="rulesErr"></div>
+    <div class="mact"><button class="btn ghost" id="rulesBack" data-i="back"></button><button class="btn blue" id="startBtn" disabled data-i="start_test"></button></div>
   </div>
 </div>
-
 <div class="count hidden" id="countView"><b id="countNum">3</b></div>
 
-<!-- ===================== TEST ===================== -->
+<!-- ============ TEST ============ -->
 <div class="hidden" id="quizView">
-  <div class="qtop">
-    <header class="top">
-      <div class="brand"><div class="logo"><img src="/logo.png" alt=""></div><div><small>Ilmhub</small><span id="qTestName">Python Test</span></div></div>
-      <div class="who"><span id="qWho"></span><small>🛡️ Kuzatuv yoqilgan</small></div>
-    </header>
-    <div class="prog"><i id="bar"></i></div>
-  </div>
+  <div class="qbar"><i id="bar"></i></div>
   <main class="quiz">
-    <div class="qcard" id="qcard">
+    <div class="card qcard" id="qcard">
       <div class="qhead">
-        <div><div class="qnum">Savol <b id="qn">1</b> / <span id="qt">30</span></div><span class="chip" id="qtopic"></span></div>
-        <div class="timer" id="timer">
-          <svg viewBox="0 0 80 80"><circle class="tb" cx="40" cy="40" r="34"/><circle class="tf" id="tf" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"/></svg>
-          <b id="tsec">30</b>
-        </div>
+        <div><div class="qnum" id="qnum"></div><span class="chip" id="qtopic"></span></div>
+        <div class="timer" id="timer"><svg viewBox="0 0 80 80"><circle class="tb" cx="40" cy="40" r="34"/><circle class="tf" id="tf" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"/></svg><b id="tsec">30</b></div>
       </div>
       <div class="qtext" id="qtext"></div>
       <pre class="code" id="qcode"></pre>
       <div class="opts" id="opts"></div>
-      <div class="qfoot">
-        <span class="hint">Javobni tanlab, tugmani bosing</span>
-        <button class="btn blue" id="nextBtn" disabled>Keyingi savol →</button>
-      </div>
+      <div class="qfoot"><span class="hint" data-i="hint"></span><button class="btn blue" id="nextBtn" disabled></button></div>
     </div>
-    <div class="shield">🛡️ Boshqa oynaga o'tsangiz yoki nusxa olsangiz — test to'xtatiladi</div>
+    <div class="shield" data-i="shield"></div>
   </main>
 </div>
+<div class="fswarn hidden" id="fsWarn"><div><div class="big" id="fsSec">10</div><h2 data-i="fs_title"></h2><p id="fsText"></p><button class="btn" id="fsBtn" data-i="fs_btn"></button></div></div>
 
-<!-- ===================== BAN ===================== -->
-<div class="hidden" id="banView">
-  <header class="top"><div class="brand"><div class="logo"><img src="/logo.png" alt=""></div><div><small>Ilmhub</small>Python Test</div></div></header>
-  <main class="center">
-    <div class="rcard bancard">
-      <div class="banic">🚫</div>
-      <h2>Test to'xtatildi!</h2>
-      <p class="sub" id="banWho"></p>
-      <div class="banreason" id="banReason"></div>
-      <p class="sub" style="margin:0">Qoidaga ko'ra test bekor qilindi va natija o'qituvchingizga yuborildi. Qayta topshirish uchun o'qituvchingizga murojaat qiling.</p>
-      <div class="sent" id="banSent"><span class="spinner"></span> Yuborilmoqda...</div>
-    </div>
-  </main>
-</div>
+<div class="camfloat hidden" id="camFloat"><div class="camwrap" id="camWrapFloat"></div><div class="lbl"><span class="camdot"></span><span data-i="cam_live"></span></div></div>
 
-<!-- ===================== NATIJA ===================== -->
-<div class="hidden" id="resultView">
-  <header class="top"><div class="brand"><div class="logo"><img src="/logo.png" alt=""></div><div><small>Ilmhub</small>Python Test</div></div></header>
-  <main class="center">
-    <div class="rcard" id="resCard">
-      <div id="resLoading" style="padding:40px 0"><span class="spinner"></span><p class="sub">Natija hisoblanmoqda...</p></div>
-      <div id="resBody" class="hidden">
-        <h2 id="resTitle"></h2>
-        <p class="sub" id="resWho"></p>
-        <div class="ring" id="ring"><div><b id="resScore"></b><span id="resOf"></span></div></div>
-        <div class="grade" id="resGrade"></div>
-        <div class="trio">
-          <div><b style="color:var(--ok)" id="rOk">0</b><span>To'g'ri</span></div>
-          <div><b style="color:var(--bad)" id="rBad">0</b><span>Noto'g'ri</span></div>
-          <div><b style="color:#d99a00" id="rSkip">0</b><span>Javobsiz</span></div>
-        </div>
-        <div class="tl" id="resTopics"></div>
-        <div class="sent">✅ Natija o'qituvchiga yuborildi</div>
+<!-- ============ BAN ============ -->
+<main class="center hidden" id="banView">
+  <div class="card rcard bancard">
+    <div class="banic">🚫</div>
+    <h2 data-i="ban_title"></h2>
+    <p class="sub" id="banWho"></p>
+    <div class="banreason" id="banReason"></div>
+    <p class="sub" data-i="ban_text"></p>
+    <div class="sent" id="banSent"></div>
+    <div class="ract"><button class="btn ghost hidden" id="banBack" data-i="to_cabinet"></button></div>
+  </div>
+</main>
+
+<!-- ============ NATIJA ============ -->
+<main class="center hidden" id="resultView">
+  <div class="card rcard">
+    <div id="resLoading" style="padding:40px 0"><span class="spinner"></span><p class="sub" data-i="calc"></p></div>
+    <div id="resBody" class="hidden">
+      <h2 id="resTitle"></h2><p class="sub" id="resWho"></p>
+      <div class="ring" id="ring"><div><b id="resScore"></b><span id="resOf"></span></div></div>
+      <div class="grade" id="resGrade"></div>
+      <div class="trio">
+        <div><b style="color:var(--ok)" id="rOk">0</b><span data-i="correct"></span></div>
+        <div><b style="color:var(--bad)" id="rBad">0</b><span data-i="wrong"></span></div>
+        <div><b style="color:var(--warn)" id="rSkip">0</b><span data-i="skipped"></span></div>
       </div>
-      <div id="resErr" class="hidden">
-        <p class="err" id="resErrText"></p>
-        <button class="btn blue" id="retryBtn">Qayta yuborish ↻</button>
-      </div>
+      <div class="tl" id="resTopics"></div>
+      <div id="resExtra"></div>
+      <div class="sent" data-i="sent"></div>
+      <div class="ract"><button class="btn ghost" id="resBack" data-i="to_cabinet"></button><button class="btn hidden" id="resNext" data-i="next_level"></button></div>
     </div>
-  </main>
-</div>
+    <div id="resErr" class="hidden"><p class="err" id="resErrText"></p><button class="btn blue" id="retryBtn" data-i="retry"></button></div>
+  </div>
+</main>
 
 <div class="toast hidden" id="toast"></div>
 
+<script src="/i18n.js"></script>
 <script>
-/* ============================ SOZLAMALAR ============================ */
-const TESTS_UI = [
-  { id: "t1", icon: "🔢", title: "1-test · Asoslar",   sub: "input · int · float · str · operatorlar" },
-  { id: "t2", icon: "🔀", title: "2-test · Shartlar",  sub: "if · elif · else · juft-toq · taqqoslash" },
-  { id: "t3", icon: "📋", title: "3-test · Ro'yxatlar", sub: "index · list · append · insert · pop · sort" },
-];
-const SS_KEY = "ilm_active_test";      // test davomida holat (sahifa yangilansa — ban)
-const LS_BANS = "ilm_bans";            // shu qurilmadagi banlar (ism + test bo'yicha)
-
-/* ============================ YORDAMCHI ============================ */
+/* ===================== TIL VA MAVZU ===================== */
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const show = (id) => ["homeView", "quizView", "banView", "resultView"].forEach((v) => $(v).classList.toggle("hidden", v !== id));
-const nameKey = (t, f, l) => t + "|" + (f + " " + l).toLowerCase().replace(/\s+/g, " ").trim();
-const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const ssGet = () => { try { return JSON.parse(sessionStorage.getItem(SS_KEY)); } catch { return null; } };
-const ssSet = (v) => { try { v ? sessionStorage.setItem(SS_KEY, JSON.stringify(v)) : sessionStorage.removeItem(SS_KEY); } catch {} };
+let LANG = (() => { try { return localStorage.getItem("ilm_lang") || "uz"; } catch { return "uz"; } })();
+if (!I18N[LANG]) LANG = "uz";
+const T = (k, v = {}) => String((I18N[LANG] && I18N[LANG][k]) ?? I18N.uz[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const tr = (o) => (o == null ? "" : typeof o === "string" ? o : o[LANG] || o.uz);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i]").forEach((el) => (el.innerHTML = T(el.dataset.i)));
+  document.querySelectorAll("[data-ph]").forEach((el) => (el.placeholder = T(el.dataset.ph)));
+  $("langSel").value = LANG;
+  if (DASH) renderDash(DASH);
+  if (S.active && S.questions.length) renderQ(true);
+}
+$("langSel").onchange = (e) => { LANG = e.target.value; try { localStorage.setItem("ilm_lang", LANG); } catch {} applyLang(); };
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
+  document.querySelector('meta[name=theme-color]').content = t === "dark" ? "#061A4D" : "#eef3ff";
+  try { localStorage.setItem("ilm_theme", t); } catch {}
+}
+$("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+setTheme(document.documentElement.dataset.theme || "dark");
+
 let toastT;
-function toast(msg) {
-  $("toast").textContent = msg; $("toast").classList.remove("hidden");
-  clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.add("hidden"), 2600);
+function toast(m) { $("toast").textContent = m; $("toast").classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.add("hidden"), 2600); }
+const VIEWS = ["loginView", "dashView", "quizView", "banView", "resultView"];
+function show(id) {
+  VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
+  $("topbar").classList.toggle("clear", id === "loginView");
+  const inTest = id === "quizView";
+  $("logoutBtn").classList.toggle("hidden", id !== "dashView");
+  $("whoBox").classList.toggle("hidden", id === "loginView");
+  $("langSel").disabled = false;
+  window.scrollTo({ top: 0 });
+  document.body.dataset.view = id;
+  if (inTest) $("whoSub").textContent = T("monitoring");
+  else if (DASH) $("whoSub").textContent = "⭐ " + DASH.stats.points + " " + T("pts");
 }
 
 function highlight(code) {
@@ -362,322 +397,455 @@ function highlight(code) {
   let out = "", last = 0, m;
   while ((m = re.exec(code))) {
     out += esc(code.slice(last, m.index));
-    if (m[5]) out += "." + `<span class="me">${m[5]}</span>`;
-    else out += `<span class="${m[1] ? "nu" : m[2] ? "st" : m[3] ? "kw" : m[4] ? "fn" : "nu"}">${esc(m[0])}</span>`;
+    out += m[5] ? `.<span class="me">${m[5]}</span>` : `<span class="${m[1] ? "nu" : m[2] ? "st" : m[3] ? "kw" : m[4] ? "fn" : "nu"}">${esc(m[0])}</span>`;
     last = re.lastIndex;
   }
   return out + esc(code.slice(last));
 }
 
-/* ============================ BOSH SAHIFA ============================ */
-let chosenTest = null;
-$("heroCode").innerHTML = highlight('ism = input("Ismingiz: ")\nball = 30\nif ball >= 26:\n    print("Zo\'r!", ism)\nelse:\n    print("Yana harakat qil!")');
-$("testList").innerHTML = TESTS_UI.map((t) =>
-  `<button class="tcard" data-id="${t.id}"><div class="ic">${t.icon}</div><div><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></div><div class="cnt">30 savol</div></button>`).join("");
-$("testList").onclick = (e) => {
-  const c = e.target.closest(".tcard"); if (!c) return;
-  chosenTest = c.dataset.id;
-  document.querySelectorAll(".tcard").forEach((x) => x.classList.toggle("sel", x === c));
-  $("homeErr").textContent = "";
-};
+async function api(name, body) {
+  const r = await fetch("/api/" + name, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: name === "submit" });
+  if (r.status === 404) throw Object.assign(new Error(T("e_404")), { code: "404" });
+  let d = {}; try { d = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(d.code ? T("e_" + d.code) : T("e_server")); e.code = d.code; throw e; }
+  return d;
+}
 
-$("goBtn").onclick = () => {
+/* ===================== KIRISH ===================== */
+const USER_KEY = "ilm_user";
+let USER = (() => { try { return JSON.parse(sessionStorage.getItem(USER_KEY)); } catch { return null; } })();
+let DASH = null;
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
   const f = $("fn").value.trim(), l = $("ln").value.trim();
-  if (f.length < 2 || l.length < 2) return ($("homeErr").textContent = "Ism va familiyani to'liq kiriting.");
-  if (!chosenTest) return ($("homeErr").textContent = "Testni tanlang.");
-  if (lsGet(LS_BANS, []).includes(nameKey(chosenTest, f, l)))
-    return ($("homeErr").textContent = "🚫 Siz bu testda ban olgansiz. O'qituvchingizga murojaat qiling.");
-  $("homeErr").textContent = "";
-  $("agree").checked = false; $("startBtn").disabled = true;
-  $("rulesModal").classList.remove("hidden");
+  if (f.length < 2 || l.length < 2) return ($("loginErr").textContent = T("err_name"));
+  $("loginErr").textContent = ""; $("loginBtn").disabled = true; $("loginBtn").innerHTML = '<span class="spinner"></span>';
+  try {
+    const d = await api("me", { firstName: f, lastName: l });
+    USER = { firstName: d.firstName, lastName: d.lastName };
+    try { sessionStorage.setItem(USER_KEY, JSON.stringify(USER)); } catch {}
+    DASH = d; renderDash(d); show("dashView");
+  } catch (err) { $("loginErr").textContent = err.message; }
+  $("loginBtn").disabled = false; $("loginBtn").innerHTML = T("login_btn");
 };
-$("agree").onchange = () => ($("startBtn").disabled = !$("agree").checked);
-$("rulesBack").onclick = () => $("rulesModal").classList.add("hidden");
+$("logoutBtn").onclick = () => { USER = null; DASH = null; try { sessionStorage.removeItem(USER_KEY); } catch {} $("fn").value = ""; $("ln").value = ""; show("loginView"); };
 
-/* ============================ TEST HOLATI ============================ */
-const S = { active: false, student: null, test: null, questions: [], answers: {}, cur: 0, sel: null,
-  deadline: 0, tick: null, startedAt: 0, attemptId: "", fsEntered: false, finished: false };
+async function loadDash() {
+  if (!USER) return show("loginView");
+  show("dashView");
+  try { DASH = await api("me", USER); renderDash(DASH); $("dashErr").textContent = ""; }
+  catch (e) { $("dashErr").textContent = e.message; }
+}
+
+function renderDash(d) {
+  $("hello").textContent = T("hello", { name: d.firstName });
+  $("whoName").textContent = d.firstName + " " + d.lastName; $("whoSub").textContent = "⭐ " + d.stats.points + " " + T("pts");
+  $("kPts").textContent = d.stats.points; $("kLv").textContent = d.stats.passed + "/" + d.levels.length;
+  $("kStreak").textContent = d.stats.streak; $("kRank").textContent = d.myRank ? "#" + d.myRank.rank : "—";
+  $("levels").innerHTML = d.levels.map((l, i) => {
+    let foot;
+    if (l.status === "open") foot = `<button class="btn sm" data-exam="${l.id}">${T("s_open")} →</button>`;
+    else if (l.status === "passed") foot = `<span class="badge ok">✓ ${T("s_passed")} · ${l.result.score}/${l.result.total}</span>`;
+    else if (l.status === "banned") foot = `<span class="badge bad">🚫 ${T("s_banned")}</span>`;
+    else foot = `<span class="badge mute">🔒 ${T("s_locked")}</span>`;
+    return `<div class="lv ${l.status}"><div class="top2"><div class="ico">${l.status === "locked" ? "🔒" : l.icon}</div><div><div class="n">${T("level_n", { n: i + 1 })}</div><h3>${esc(tr(l.title))}</h3></div></div>
+      <div class="sub">${esc(l.sub)}</div><div class="foot"><span class="cnt">${T("q_count", { n: l.count })}</span>${foot}</div></div>`;
+  }).join("");
+  const per = { daily: T("per_daily"), weekly: T("per_weekly"), monthly: T("per_monthly") };
+  $("exams").innerHTML = d.periodic.map((p) => {
+    let foot;
+    if (p.status === "open") foot = `<button class="btn sm blue" data-exam="${p.id}">${T("s_open")} →</button>`;
+    else if (p.status === "done") foot = `<span class="badge ok">✓ ${T("s_done")} · ${p.result.score}/${p.result.total}</span>`;
+    else if (p.status === "banned") foot = `<span class="badge bad">🚫 ${T("s_banned")}</span>`;
+    else foot = `<span class="badge mute">🔒 ${T("s_closed")}</span>`;
+    return `<div class="ex"><div class="ico">${p.icon}</div><h3>${esc(tr(p.title))}</h3><div class="meta">${per[p.id]} · ${T("q_count", { n: p.count })}</div><div class="foot">${foot}</div></div>`;
+  }).join("");
+  const medal = ["🥇", "🥈", "🥉"];
+  $("board").innerHTML = d.leaderboard.length ? d.leaderboard.map((r, i) =>
+    `<div class="row ${r.me ? "me" : ""}"><span class="rk">${medal[i] || i + 1}</span><span class="nm">${esc(r.name)}${r.me ? ` <span class="chip">${T("you")}</span>` : ""}</span><span class="pt">${r.points} ${T("pts")}</span></div>`).join("")
+    : `<div class="empty">${T("board_empty")}</div>`;
+  $("hist").innerHTML = d.history.length ? d.history.map((h) =>
+    `<div class="row"><span class="g g${h.grade}">${h.status === "ban" ? "🚫" : h.grade}</span><span class="nm">${esc(examName(h.exam, h.title))}</span><span class="pt">${h.score}/${h.total}</span></div>`).join("")
+    : `<div class="empty">${T("hist_empty")}</div>`;
+}
+function examName(id, fallback) {
+  if (!DASH) return fallback || id;
+  const i = DASH.levels.findIndex((l) => l.id === id);
+  if (i > -1) return T("level_n", { n: i + 1 }) + " · " + tr(DASH.levels[i].title);
+  const p = DASH.periodic.find((x) => x.id === id);
+  return p ? tr(p.title) : fallback || id;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-exam]");
+  if (b && !S.active) openRules(b.dataset.exam);
+});
+
+/* ===================== QOIDALAR → BOSHLASH ===================== */
+let pendingExam = null;
+function openRules(exam) {
+  pendingExam = exam;
+  const camOn = Boolean(DASH && DASH.camera);
+  $("rule4").classList.toggle("hidden", !camOn); $("camSec").classList.toggle("hidden", !camOn);
+  if (camOn) { $("camSt").className = "camst"; $("camSt").textContent = ""; $("camBtn").classList.remove("hidden"); if (CAM.stream) camAttach("camWrapModal"); }
+  $("rulesExam").innerHTML = "<b>" + esc(examName(exam)) + "</b>";
+  $("agree").checked = false; CAM.ready = false; updStart(); $("rulesErr").textContent = "";
+  $("rulesModal").classList.remove("hidden");
+}
+const camNeeded = () => Boolean(DASH && DASH.camera);
+function updStart() { $("startBtn").disabled = !$("agree").checked || (camNeeded() && !CAM.ready); }
+$("agree").onchange = updStart;
+$("rulesBack").onclick = () => { $("rulesModal").classList.add("hidden"); camStop(); };
+
+const SS_KEY = "ilm_active_test";
+const ssGet = () => { try { return JSON.parse(sessionStorage.getItem(SS_KEY)); } catch { return null; } };
+const ssSet = (v) => { try { v ? sessionStorage.setItem(SS_KEY, JSON.stringify(v)) : sessionStorage.removeItem(SS_KEY); } catch {} };
+const S = { active: false, questions: [], topics: {}, answers: {}, cur: 0, sel: null, tick: null, deadline: 0, startedAt: 0, token: "", exam: null,
+  fsEntered: false, fsExits: 0, fsTimer: null, lastFs: 0, base: null };
 
 $("startBtn").onclick = async () => {
-  const firstName = $("fn").value.trim(), lastName = $("ln").value.trim();
+  if (camNeeded() && !CAM.ready) return;
   $("startBtn").disabled = true; $("startBtn").innerHTML = '<span class="spinner"></span>';
-  // To'liq ekran (kompyuter va Android) — tugma bosilganda so'raladi
-  const el = document.documentElement;
-  try { if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" }); } catch {}
-  let data;
-  try {
-    const r = await fetch("/api/start", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName, lastName, test: chosenTest }) });
-    if (r.status === 404) throw new Error("Server topilmadi (404) — api papkasi joyida emas");
-    data = await r.json();
-    if (!r.ok) throw new Error(data.error || "Server xatosi");
-  } catch (err) {
-    exitFs();
-    $("rulesModal").classList.add("hidden");
-    $("homeErr").textContent = (err.message.includes("ban") ? "🚫 " : "Xato: ") + err.message;
-    $("startBtn").innerHTML = "Testni boshlash 🚀";
-    return;
-  }
-  $("startBtn").innerHTML = "Testni boshlash 🚀";
+  try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch {}
+  let d;
+  try { d = await api("start", { ...USER, exam: pendingExam }); }
+  catch (e) { exitFs(); $("rulesErr").textContent = e.message; $("startBtn").innerHTML = T("start_test"); $("startBtn").disabled = false; if (e.code) loadDash(); return; }
+  $("startBtn").innerHTML = T("start_test");
   $("rulesModal").classList.add("hidden");
-
-  Object.assign(S, { student: { firstName, lastName }, test: data.test, questions: data.questions, answers: {}, cur: 0,
-    attemptId: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), startedAt: Date.now(), finished: false,
-    fsEntered: Boolean(document.fullscreenElement) });
-  S.active = true;               // shu daqiqadan kuzatuv yoqiladi
+  Object.assign(S, { questions: d.questions, topics: d.topics, exam: d.exam, token: d.token, answers: {}, cur: 0, startedAt: Date.now(),
+    fsEntered: Boolean(document.fullscreenElement), fsExits: 0, lastFs: Date.now() });
+  S.active = true;
   saveSession();
   history.pushState({ quiz: 1 }, "");
-
-  $("qTestName").textContent = data.test.title;
-  $("qWho").textContent = firstName + " " + lastName;
-  $("qt").textContent = S.questions.length;
-
-  // 3-2-1
+  $("whoName").textContent = USER.firstName + " " + USER.lastName;
+  show("quizView");
   $("countView").classList.remove("hidden");
   for (const n of [3, 2, 1]) { $("countNum").textContent = n; await new Promise((r) => setTimeout(r, 800)); if (!S.active) return; }
   $("countView").classList.add("hidden");
-  show("quizView");
+  setBase();
+  if (CAM.stream) { camAttach("camWrapFloat"); $("camFloat").classList.remove("hidden"); camMonitor(); }
   renderQ();
 };
-
 function saveSession(extra) {
-  ssSet({ student: S.student, test: S.test, answers: S.answers, cur: S.cur, total: S.questions.length,
-    attemptId: S.attemptId, startedAt: S.startedAt, ...(extra || {}) });
+  ssSet({ user: USER, exam: S.exam, token: S.token, answers: S.answers, cur: S.cur, total: S.questions.length, startedAt: S.startedAt, ...(extra || {}) });
 }
 
-function renderQ() {
+/* ===================== TEST ===================== */
+function renderQ(keepTimer) {
   const q = S.questions[S.cur];
-  S.sel = null;
-  $("qn").textContent = S.cur + 1;
-  $("qtopic").textContent = q.topic;
-  $("qtext").textContent = q.q;
+  if (!keepTimer) S.sel = null;
+  $("qnum").innerHTML = T("q_of", { n: S.cur + 1, t: S.questions.length });
+  $("qtopic").textContent = tr(S.topics[q.topic]) || q.topic;
+  $("qtext").textContent = q.q === "out" ? T("q_out") : tr(q.q);
   $("qcode").classList.toggle("hidden", !q.code);
   $("qcode").innerHTML = q.code ? highlight(q.code) : "";
-  $("opts").innerHTML = q.options.map((o, k) =>
-    `<button class="opt" data-k="${k}"><span class="L">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("");
-  $("nextBtn").disabled = true;
-  $("nextBtn").textContent = S.cur === S.questions.length - 1 ? "Testni yakunlash ✓" : "Keyingi savol →";
+  $("opts").innerHTML = q.options.map((o, i) =>
+    `<button class="opt ${S.sel === o.k ? "sel" : ""}" data-k="${o.k}"><span class="L">${"ABCD"[i]}</span><span>${esc(tr(o.t))}</span></button>`).join("");
+  $("nextBtn").disabled = S.sel === null;
+  $("nextBtn").innerHTML = S.cur === S.questions.length - 1 ? T("finish") : T("next");
   $("bar").style.width = (S.cur / S.questions.length * 100) + "%";
-  const card = $("qcard"); card.style.animation = "none"; card.offsetHeight; card.style.animation = "";
+  if (keepTimer) return;
+  const c = $("qcard"); c.style.animation = "none"; c.offsetHeight; c.style.animation = "";
   window.scrollTo({ top: 0 });
   startTimer(q.time);
 }
-
 $("opts").onclick = (e) => {
   const b = e.target.closest(".opt"); if (!b || !S.active) return;
-  S.sel = S.questions[S.cur].options[+b.dataset.k];
+  S.sel = +b.dataset.k;
   document.querySelectorAll(".opt").forEach((x) => x.classList.toggle("sel", x === b));
   $("nextBtn").disabled = false;
 };
 $("nextBtn").onclick = () => S.active && nextQ();
-
 function startTimer(sec) {
   clearInterval(S.tick);
-  const total = sec * 1000;
-  S.deadline = Date.now() + total;
-  const C = 213.6;
+  const total = sec * 1000; S.deadline = Date.now() + total;
   const upd = () => {
-    const left = Math.max(0, S.deadline - Date.now());
-    const s = Math.ceil(left / 1000);
-    $("tsec").textContent = s;
-    $("tf").style.strokeDashoffset = C * (1 - left / total);
+    const left = Math.max(0, S.deadline - Date.now()), s = Math.ceil(left / 1000);
+    $("tsec").textContent = s; $("tf").style.strokeDashoffset = 213.6 * (1 - left / total);
     $("timer").classList.toggle("warn", s <= 5);
-    if (left <= 0) { clearInterval(S.tick); if (S.active) { toast("⏰ Vaqt tugadi!"); nextQ(); } }
+    if (left <= 0) { clearInterval(S.tick); if (S.active) { toast(T("timeup")); nextQ(); } }
   };
-  upd();
-  S.tick = setInterval(upd, 200);
+  upd(); S.tick = setInterval(upd, 200);
 }
-
 function nextQ() {
   clearInterval(S.tick);
   const q = S.questions[S.cur];
-  if (S.sel !== null) S.answers[q.id] = S.sel;     // vaqt tugasa ham tanlangan javob hisoblanadi
-  S.cur++;
-  saveSession();
+  if (S.sel !== null) S.answers[q.id] = S.sel;
+  S.cur++; saveSession();
   if (S.cur >= S.questions.length) return finish();
   renderQ();
 }
 
-/* ============================ YAKUNLASH ============================ */
-function payload(ban) {
-  return { firstName: S.student.firstName, lastName: S.student.lastName, test: S.test.id, answers: S.answers,
-    durationSec: Math.round((Date.now() - S.startedAt) / 1000), attemptId: S.attemptId, ban: ban || null };
-}
-
+/* ===================== YAKUNLASH ===================== */
+const payload = (ban) => ({ ...USER, token: S.token, answers: S.answers, durationSec: Math.round((Date.now() - S.startedAt) / 1000), ban: ban || null, snap: ban ? camSnap() : null });
 async function send(body) {
-  let lastErr;
+  let last;
   for (let i = 0; i < 3; i++) {
-    try {
-      const r = await fetch("/api/submit", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || "Server xatosi");
-      return d;
-    } catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 1200)); }
+    try { return await api("submit", body); } catch (e) { last = e; if (e.code === "token" || e.code === "name") break; await new Promise((r) => setTimeout(r, 1200)); }
   }
-  throw lastErr;
+  throw last;
 }
-
 let lastBody = null;
-async function finish() {
-  S.active = false; S.finished = true;
-  clearInterval(S.tick);
-  $("bar").style.width = "100%";
-  exitFs();
-  show("resultView");
+function finish() {
+  S.active = false; clearInterval(S.tick); hideFsWarn(); camStop();
+  $("bar").style.width = "100%"; exitFs();
   lastBody = payload(null);
-  saveSession({ finished: true, body: lastBody });   // yangilansa — ban emas, natija qayta yuboriladi
-  submitResult();
+  saveSession({ finished: true, body: lastBody });
+  show("resultView"); submitResult();
 }
-
 async function submitResult() {
   $("resLoading").classList.remove("hidden"); $("resErr").classList.add("hidden"); $("resBody").classList.add("hidden");
-  try {
-    const r = await send(lastBody);
-    ssSet(null);
-    renderResult(r);
-  } catch (e) {
-    $("resLoading").classList.add("hidden"); $("resErr").classList.remove("hidden");
-    $("resErrText").textContent = "Natijani yuborib bo'lmadi: " + e.message + ". Internetni tekshirib, qayta bosing.";
-  }
+  try { const r = await send(lastBody); ssSet(null); renderResult(r); }
+  catch (e) { $("resLoading").classList.add("hidden"); $("resErr").classList.remove("hidden"); $("resErrText").textContent = e.message; }
 }
 $("retryBtn").onclick = submitResult;
+$("resBack").onclick = loadDash;
+$("banBack").onclick = loadDash;
+let nextExam = null;
+$("resNext").onclick = async () => { await loadDash(); if (nextExam) openRules(nextExam); };
 
 function renderResult(r) {
   $("resLoading").classList.add("hidden"); $("resBody").classList.remove("hidden");
-  const col = r.grade >= 5 ? "#16a34a" : r.grade === 4 ? "#0146D1" : r.grade === 3 ? "#e0a100" : "#e23b3b";
-  const titles = { 5: "Ajoyib! Siz zo'rsiz! 🏆", 4: "Juda yaxshi! 🌟", 3: "Yomon emas! 👍", 2: "Ko'proq mashq qiling 💪" };
-  const labels = { 5: "a'lo", 4: "yaxshi", 3: "qoniqarli", 2: "qoniqarsiz" };
-  $("resTitle").textContent = titles[r.grade];
-  $("resWho").textContent = S.student.firstName + " " + S.student.lastName + " · " + S.test.title;
+  const col = r.grade >= 5 ? "#16a34a" : r.grade === 4 ? "#2a66ff" : r.grade === 3 ? "#e0a100" : "#e23b3b";
+  $("resTitle").textContent = T("res_t" + r.grade);
+  $("resWho").textContent = USER.firstName + " " + USER.lastName + " · " + examName(S.exam ? S.exam.id : r.exam);
   $("resScore").textContent = r.score; $("resOf").textContent = "/ " + r.total;
-  $("ring").style.background = `conic-gradient(${col} 0deg, ${col} ${r.percent * 3.6}deg, #edf1fa ${r.percent * 3.6}deg)`;
-  $("resGrade").textContent = `${r.percent}% · Baho: ${r.grade} (${labels[r.grade]})`;
-  $("resGrade").style.cssText = `background:${col}1a;color:${col}`;
+  $("ring").style.background = `conic-gradient(${col} ${r.percent * 3.6}deg, var(--line) 0)`;
+  $("resGrade").textContent = `${r.percent}% · ${T("grade")}: ${r.grade} (${T("g" + r.grade)})`;
+  $("resGrade").style.cssText = `background:${col}22;color:${col}`;
   $("rOk").textContent = r.score; $("rBad").textContent = r.wrongCount; $("rSkip").textContent = r.skipped;
-  $("resTopics").innerHTML = Object.entries(r.byTopic).map(([t, v]) => {
-    const p = Math.round(v.correct / v.total * 100);
-    const c = p >= 80 ? "#16a34a" : p >= 50 ? "#FFC928" : "#e23b3b";
-    return `<div class="tr"><span>${esc(t)}</span><span>${v.correct}/${v.total}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></div>`;
+  $("resTopics").innerHTML = Object.entries(r.byTopic || {}).map(([t, v]) => {
+    const p = Math.round(v.correct / v.total * 100), c = p >= 80 ? "#16a34a" : p >= 50 ? "#FFC928" : "#e23b3b";
+    return `<div class="tr"><span>${esc(tr(S.topics[t]) || t)}</span><span>${v.correct}/${v.total}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></div>`;
   }).join("");
+  nextExam = null; $("resNext").classList.add("hidden"); $("resExtra").innerHTML = "";
+  const isLevel = (S.exam && S.exam.type === "level") || /^L\d/.test(r.exam || "");
+  if (isLevel && r.passed && r.unlockedId) { $("resExtra").innerHTML = `<div class="unl">${T("unlocked")}</div>`; nextExam = r.unlockedId; $("resNext").classList.remove("hidden"); }
+  else if (isLevel && r.passed === false && r.status === "done") $("resExtra").innerHTML = `<div class="need">${T("need_pass", { p: r.passPercent })}</div>`;
   if (r.grade >= 4) confetti();
 }
-
 function confetti() {
-  const cols = ["#FFC928", "#0146D1", "#ffffff", "#1f5ff0", "#ffe27a"];
+  const cols = ["#FFC928", "#0146D1", "#ffffff", "#2a66ff", "#ffe27a"];
   for (let i = 0; i < 90; i++) {
-    const c = document.createElement("i");
-    c.className = "confetti";
-    c.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % cols.length]};animation-duration:${2.2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s;transform:rotate(${Math.random() * 360}deg)`;
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 6000);
+    const c = document.createElement("i"); c.className = "confetti";
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${cols[i % 5]};animation-duration:${2.2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
   }
 }
-
 function exitFs() { try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} }
 
-/* ============================ BAN TIZIMI ============================
-   1) tab  — boshqa oyna/tab/ilova/AI ga o'tish
-   2) copy — nusxa olish/qo'yish, skrinshot, DevTools
-   3) exit — sahifani yangilash/yopish, orqaga, to'liq ekrandan chiqish   */
+/* ===================== BAN TIZIMI =====================
+   1) tab  — boshqa oyna / tab / ilova / AI / ekranni bo'lish   → darhol
+   2) copy — nusxa olish / qo'yish / skrinshot / DevTools        → darhol
+   3) exit — yangilash / yopish / orqaga                         → darhol
+             to'liq ekrandan chiqish                              → 10 s ogohlantirish, 2-marta → ban   */
 function ban(type, detail) {
   if (!S.active) return;
-  S.active = false;
-  clearInterval(S.tick);
+  S.active = false; clearInterval(S.tick); hideFsWarn();
   const body = payload({ type, detail, at: Math.min(S.cur + 1, S.questions.length) });
+  camStop();
   lastBody = body;
-  const bans = lsGet(LS_BANS, []); bans.push(nameKey(S.test.id, S.student.firstName, S.student.lastName)); lsSet(LS_BANS, bans);
-  showBan(body, detail);
-  send(body).then(() => { ssSet(null); $("banSent").innerHTML = "✅ Natija o'qituvchiga yuborildi"; })
-    .catch(() => { $("banSent").innerHTML = '<button class="btn blue" onclick="retryBan()">Qayta yuborish ↻</button>'; });
+  showBan(type, body);
+  send(body).then(banSent).catch(banFail);
 }
-function retryBan() {
-  $("banSent").innerHTML = '<span class="spinner"></span> Yuborilmoqda...';
-  send(lastBody).then(() => { ssSet(null); $("banSent").innerHTML = "✅ Natija o'qituvchiga yuborildi"; })
-    .catch(() => { $("banSent").innerHTML = '<button class="btn blue" onclick="retryBan()">Qayta yuborish ↻</button>'; });
-}
-function showBan(body, detail) {
-  $("countView").classList.add("hidden");
-  $("rulesModal").classList.add("hidden");
+function banSent() { ssSet(null); $("banSent").innerHTML = T("sent"); $("banBack").classList.remove("hidden"); }
+function banFail() { $("banSent").innerHTML = `<button class="btn blue" id="banRetry">${T("retry")}</button>`; $("banRetry").onclick = () => { $("banSent").innerHTML = `<span class="spinner"></span> ${T("sending")}`; send(lastBody).then(banSent).catch(banFail); }; }
+function showBan(type, body) {
+  exitFs();
+  $("countView").classList.add("hidden"); $("rulesModal").classList.add("hidden");
   $("banWho").textContent = body.firstName + " " + body.lastName;
-  $("banReason").textContent = "Sabab: " + detail;
+  $("banReason").innerHTML = `<b>${T("ban_reason")}:</b> ${esc(T("bt_" + type))}`;
+  $("banSent").innerHTML = `<span class="spinner"></span> ${T("sending")}`;
+  $("banBack").classList.add("hidden");
   show("banView");
 }
 
 // 1) Boshqa oyna / tab / ilova
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && S.active) ban("tab", "Boshqa tab yoki ilovaga o'tdi");
-});
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.active) ban("tab", "Boshqa tab yoki ilovaga oʻtdi"); });
 let blurT = null;
 window.addEventListener("blur", () => {
   if (!S.active) return;
   clearTimeout(blurT);
-  blurT = setTimeout(() => { if (!document.hasFocus()) ban("tab", "Test oynasidan chiqdi (AI panel, boshqa dastur yoki oyna)"); }, 1200);
+  blurT = setTimeout(() => { if (S.active && !document.hasFocus()) ban("tab", "Test oynasidan chiqdi (AI panel, boshqa dastur yoki oyna)"); }, 1200);
 });
 window.addEventListener("focus", () => clearTimeout(blurT));
+// Ekranni bo'lish / oynani kichraytirish (telefon split-screen, kompyuterda yonma-yon oyna)
+function setBase() { S.base = { w: innerWidth, h: innerHeight, o: innerWidth > innerHeight }; }
+window.addEventListener("resize", () => {
+  if (!S.active || !S.base || Date.now() - S.lastFs < 1500 || !$("fsWarn").classList.contains("hidden")) return;
+  const o = innerWidth > innerHeight;
+  if (o !== S.base.o) { setTimeout(setBase, 700); S.base.o = o; return; }      // aylantirish — ban emas
+  if (innerWidth < S.base.w * 0.7 || innerHeight < S.base.h * 0.62) ban("tab", "Ekran boʻlindi yoki oyna kichraytirildi (split-screen)");
+});
 
 // 2) Nusxa olish / qo'yish
 ["copy", "cut", "paste"].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (!S.active) return;
-  e.preventDefault();
-  ban("copy", { copy: "Nusxa olishga urindi (copy)", cut: "Kesib olishga urindi (cut)", paste: "Matn qo'yishga urindi (paste)" }[ev]);
+  if (!S.active) return; e.preventDefault();
+  ban("copy", { copy: "Nusxa olishga urindi (copy)", cut: "Kesib olishga urindi (cut)", paste: "Matn qoʻyishga urindi (paste)" }[ev]);
 }));
-document.addEventListener("contextmenu", (e) => { if (S.active || !$("quizView").classList.contains("hidden")) { e.preventDefault(); toast("🚫 O'ng tugma o'chirilgan"); } });
+document.addEventListener("contextmenu", (e) => { if (document.body.dataset.view === "quizView") { e.preventDefault(); toast(T("rc_off")); } });
 document.addEventListener("selectstart", (e) => { if (S.active) e.preventDefault(); });
 document.addEventListener("dragstart", (e) => { if (S.active) e.preventDefault(); });
-
 document.addEventListener("keydown", (e) => {
   if (!S.active) return;
-  const k = (e.key || "").toLowerCase();
-  const mod = e.ctrlKey || e.metaKey;
-  if (mod && ["c", "v", "x", "insert"].includes(k)) { e.preventDefault(); return ban("copy", `Ctrl+${k.toUpperCase()} bosildi (nusxa olish / qo'yish)`); }
-  if (e.shiftKey && k === "insert") { e.preventDefault(); return ban("copy", "Shift+Insert bosildi (qo'yish)"); }
-  if (k === "f12" || (mod && e.shiftKey && ["i", "j", "c", "k"].includes(k))) { e.preventDefault(); return ban("copy", "Dasturchi oynasini (DevTools) ochishga urindi"); }
-  if (mod && ["u", "s", "p"].includes(k)) { e.preventDefault(); return ban("copy", "Sahifa kodini ko'rish / saqlash / chop etishga urindi"); }
+  const k = (e.key || "").toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && ["c", "v", "x", "insert"].includes(k)) { e.preventDefault(); return ban("copy", `Ctrl+${k.toUpperCase()} bosildi`); }
+  if (e.shiftKey && k === "insert") { e.preventDefault(); return ban("copy", "Shift+Insert bosildi"); }
+  if (k === "f12" || (mod && e.shiftKey && ["i", "j", "c", "k"].includes(k))) { e.preventDefault(); return ban("copy", "DevTools ochishga urindi"); }
+  if (mod && ["u", "s", "p"].includes(k)) { e.preventDefault(); return ban("copy", "Sahifa kodini koʻrish / saqlash / chop etishga urindi"); }
   if (mod && ["t", "n", "w", "tab"].includes(k)) { e.preventDefault(); return ban("tab", "Yangi tab / oyna ochishga urindi"); }
   if (k === "f5" || (mod && k === "r")) { e.preventDefault(); return ban("exit", "Sahifani yangilashga urindi"); }
   if (e.altKey && ["arrowleft", "arrowright", "tab", "f4"].includes(k)) { e.preventDefault(); return ban("tab", "Alt tugmasi bilan oynadan chiqishga urindi"); }
   if (mod && k === "a") e.preventDefault();
 });
-document.addEventListener("keyup", (e) => {
-  if (S.active && (e.key === "PrintScreen" || e.key === "Snapshot")) ban("copy", "Skrinshot olishga urindi (PrintScreen)");
-});
+document.addEventListener("keyup", (e) => { if (S.active && (e.key === "PrintScreen" || e.key === "Snapshot")) ban("copy", "Skrinshot olishga urindi (PrintScreen)"); });
 
 // 3) Testdan chiqish
 document.addEventListener("fullscreenchange", () => {
-  if (document.fullscreenElement) { if (S.active) S.fsEntered = true; return; }
-  if (S.active && S.fsEntered) ban("exit", "To'liq ekran rejimidan chiqdi (Esc / orqaga)");
+  S.lastFs = Date.now();
+  if (document.fullscreenElement) { if (S.active) { S.fsEntered = true; hideFsWarn(); setTimeout(setBase, 400); } return; }
+  if (!S.active || !S.fsEntered) return;
+  S.fsExits++;
+  if (S.fsExits >= 2) return ban("exit", "Toʻliq ekrandan ikkinchi marta chiqdi");
+  showFsWarn();
 });
-window.addEventListener("popstate", () => {
-  if (S.active) { ban("exit", "«Orqaga» tugmasini bosdi"); history.pushState({ quiz: 1 }, ""); }
-});
+function showFsWarn() {
+  let s = 10;
+  $("fsWarn").classList.remove("hidden");
+  const upd = () => { $("fsSec").textContent = s; $("fsText").innerHTML = T("fs_text", { s }); };
+  upd(); clearInterval(S.fsTimer);
+  S.fsTimer = setInterval(() => { s--; upd(); if (s <= 0) { clearInterval(S.fsTimer); ban("exit", "Toʻliq ekrandan chiqib, 10 soniyada qaytmadi"); } }, 1000);
+}
+function hideFsWarn() { clearInterval(S.fsTimer); $("fsWarn").classList.add("hidden"); }
+$("fsBtn").onclick = async () => { try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch { hideFsWarn(); } };
+window.addEventListener("popstate", () => { if (S.active) { ban("exit", "«Orqaga» tugmasini bosdi"); history.pushState({ quiz: 1 }, ""); } });
 function leaving() {
   if (!S.active) return;
   S.active = false;
   const body = payload({ type: "exit", detail: "Sahifani yopdi yoki yangiladi", at: Math.min(S.cur + 1, S.questions.length) });
-  const bans = lsGet(LS_BANS, []); bans.push(nameKey(S.test.id, S.student.firstName, S.student.lastName)); lsSet(LS_BANS, bans);
+  if (body.snap && body.snap.length > 45000) body.snap = null;
   try { navigator.sendBeacon("/api/submit", new Blob([JSON.stringify(body)], { type: "application/json" })); } catch {}
 }
 window.addEventListener("pagehide", leaving);
 window.addEventListener("beforeunload", leaving);
 
-// Sahifa qayta ochilganda: test o'rtasida edi → ban (agar natija hali yuborilmagan bo'lsa)
-(function checkReload() {
-  const st = ssGet();
-  if (!st || !st.student || !st.test) return;
-  Object.assign(S, { student: st.student, test: st.test, answers: st.answers || {}, cur: st.cur || 0,
-    attemptId: st.attemptId, startedAt: st.startedAt || Date.now() });
-  if (st.finished && st.body) {          // test tugagan, natija yuborilayotgan edi
-    lastBody = st.body; show("resultView"); submitResult(); return;
+/* ===================== KAMERA NAZORATI =====================
+   MediaPipe (brauzerning o'zida ishlaydi, video hech qayerga yuborilmaydi):
+   yuz 8 s ko'rinmasa · kadrda 2+ odam (3 s) · kadrda telefon → BAN + surat   */
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+const OBJ_MODEL = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite";
+const CAM = { stream: null, video: null, face: null, obj: null, ai: false, ready: false, loop: null, prev: null,
+  noFace: 0, many: 0, phoneHits: 0, lastObj: 0, warned: false };
+
+async function loadAI() {
+  if (CAM.face) return true;
+  try {
+    const mod = await Promise.race([import(MP + "/vision_bundle.mjs"), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 25000))]);
+    const files = await mod.FilesetResolver.forVisionTasks(MP + "/wasm");
+    const make = async (Cls, opts) => {
+      try { return await Cls.createFromOptions(files, { ...opts, baseOptions: { ...opts.baseOptions, delegate: "GPU" } }); }
+      catch { return await Cls.createFromOptions(files, { ...opts, baseOptions: { ...opts.baseOptions, delegate: "CPU" } }); }
+    };
+    CAM.face = await make(mod.FaceDetector, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "VIDEO", minDetectionConfidence: 0.5 });
+    CAM.obj = await make(mod.ObjectDetector, { baseOptions: { modelAssetPath: OBJ_MODEL }, runningMode: "VIDEO", scoreThreshold: 0.45, maxResults: 5, categoryAllowlist: ["cell phone"] });
+    return true;
+  } catch (e) { console.warn("AI:", e); CAM.face = null; return false; }
+}
+function camAttach(wrapId) {
+  if (!CAM.video) return;
+  const w = $(wrapId); w.textContent = ""; w.appendChild(CAM.video);
+  CAM.video.play().catch(() => {});
+}
+function camDetect() {
+  const v = CAM.video;
+  if (!CAM.ai || !v || v.readyState < 2 || !v.videoWidth) return null;
+  const t = performance.now();
+  let faces = 0, phone = null;
+  try { faces = CAM.face.detectForVideo(v, t).detections.length; } catch { return null; }
+  if (t - CAM.lastObj > 1200) {
+    CAM.lastObj = t;
+    try { phone = CAM.obj.detectForVideo(v, t + 1).detections.some((d) => d.categories.some((c) => c.categoryName === "cell phone" && c.score >= 0.45)); } catch { phone = false; }
   }
-  const total = st.total || 30;
-  const body = payload({ type: "exit", detail: "Sahifani yangiladi yoki yopib qayta ochdi", at: Math.min((st.cur || 0) + 1, total) });
-  lastBody = body;
-  const bans = lsGet(LS_BANS, []); const key = nameKey(st.test.id, st.student.firstName, st.student.lastName);
-  if (!bans.includes(key)) { bans.push(key); lsSet(LS_BANS, bans); }
-  showBan(body, "Sahifani yangiladi yoki yopib qayta ochdi");
-  // attemptId bir xil — server ikki marta yozmaydi
-  send(body).then(() => { ssSet(null); $("banSent").innerHTML = "✅ Natija o'qituvchiga yuborildi"; })
-    .catch(() => { $("banSent").innerHTML = '<button class="btn blue" onclick="retryBan()">Qayta yuborish ↻</button>'; });
+  return { faces, phone };
+}
+function camStatus(key, cls) { $("camSt").className = "camst " + (cls || ""); $("camSt").textContent = T(key); }
+$("camBtn").onclick = async () => {
+  $("camBtn").classList.add("hidden"); camStatus("cam_wait");
+  try {
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (e) {
+    camStatus(e && e.name === "NotAllowedError" ? "cam_denied" : "cam_none", "bad"); $("camBtn").classList.remove("hidden"); return;
+  }
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute("playsinline", ""); v.srcObject = CAM.stream;
+  CAM.video = v; camAttach("camWrapModal");
+  camStatus("cam_loading");
+  CAM.ai = await loadAI();
+  if (!CAM.ai) { camStatus("cam_nodetect", "ok"); CAM.ready = true; updStart(); return; }
+  clearInterval(CAM.prev);
+  CAM.prev = setInterval(() => {                                  // boshlashdan oldingi tekshiruv
+    if (!CAM.stream) return clearInterval(CAM.prev);
+    const r = camDetect(); if (!r) return;
+    if (r.phone) CAM.prevPhone = true; else if (r.phone === false) CAM.prevPhone = false;
+    const ok = r.faces === 1 && !CAM.prevPhone;
+    CAM.ready = ok; updStart();
+    camStatus(ok ? "cam_ok" : CAM.prevPhone ? "cam_phone" : r.faces > 1 ? "cam_many" : "cam_noface", ok ? "ok" : "bad");
+  }, 500);
+};
+function camMonitor() {
+  clearInterval(CAM.prev); clearInterval(CAM.loop);
+  CAM.noFace = 0; CAM.many = 0; CAM.phoneHits = 0; CAM.warned = false;
+  const box = $("camFloat");
+  CAM.loop = setInterval(() => {
+    if (!S.active || !CAM.stream) return;
+    const tr = CAM.stream.getVideoTracks()[0];
+    if (!tr || tr.readyState === "ended") return ban("cam", "Kamera oʻchirildi yoki uzildi");
+    const r = camDetect(); if (!r) return;
+    const now = Date.now();
+    if (r.faces === 0) { CAM.noFace = CAM.noFace || now; } else CAM.noFace = 0;
+    if (r.faces >= 2) { CAM.many = CAM.many || now; } else CAM.many = 0;
+    if (r.phone === true) CAM.phoneHits++; else if (r.phone === false) CAM.phoneHits = 0;
+    const bad = (CAM.noFace && now - CAM.noFace > 2000) || CAM.many || CAM.phoneHits > 0;
+    box.classList.toggle("warn", Boolean(bad));
+    if (bad && !CAM.warned) { CAM.warned = true; toast(T(CAM.many ? "cam_warn_many" : CAM.phoneHits ? "cam_phone" : "cam_warn_face")); }
+    if (!bad) CAM.warned = false;
+    if (CAM.phoneHits >= 2) return ban("cam", "Kadrda telefon aniqlandi");
+    if (CAM.many && now - CAM.many >= 3000) return ban("cam", "Kadrda ikki yoki undan ortiq odam aniqlandi");
+    if (CAM.noFace && now - CAM.noFace >= 8000) return ban("cam", "Yuz 8 soniya davomida kadrda koʻrinmadi");
+  }, 500);
+}
+function camSnap() {
+  const v = CAM.video;
+  if (!CAM.stream || !v || v.readyState < 2 || !v.videoWidth) return null;
+  try {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 240;
+    c.getContext("2d").drawImage(v, 0, 0, 320, 240);
+    return c.toDataURL("image/jpeg", 0.6);
+  } catch { return null; }
+}
+function camStop() {
+  clearInterval(CAM.loop); clearInterval(CAM.prev);
+  if (CAM.stream) CAM.stream.getTracks().forEach((t) => t.stop());
+  CAM.stream = null; CAM.ready = false;
+  if (CAM.video) { CAM.video.srcObject = null; CAM.video.remove(); CAM.video = null; }
+  $("camFloat").classList.add("hidden"); $("camFloat").classList.remove("warn");
+  $("camWrapModal").textContent = "📷";
+}
+
+/* ===================== ISHGA TUSHIRISH ===================== */
+applyLang();
+(function boot() {
+  const st = ssGet();
+  if (st && st.user && st.token) {              // test o'rtasida sahifa qayta ochildi
+    USER = st.user; Object.assign(S, { token: st.token, answers: st.answers || {}, cur: st.cur || 0, startedAt: st.startedAt || Date.now(), exam: st.exam, questions: new Array(st.total || 15) });
+    try { sessionStorage.setItem(USER_KEY, JSON.stringify(USER)); } catch {}
+    if (st.finished && st.body) { lastBody = st.body; show("resultView"); return submitResult(); }
+    const body = payload({ type: "exit", detail: "Sahifani yangiladi yoki yopib qayta ochdi", at: Math.min((st.cur || 0) + 1, st.total || 15) });
+    lastBody = body; showBan("exit", body);
+    return send(body).then(banSent).catch(banFail);
+  }
+  if (USER) loadDash(); else show("loginView");
 })();
 </script>
 </body>

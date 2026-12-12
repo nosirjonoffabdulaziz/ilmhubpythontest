@@ -1,12 +1,8 @@
 {
-  "name": "ilmhub-python-test",
-  "version": "2.0.0",
+  "name": "ilmhub-python-platform",
+  "version": "3.0.0",
   "private": true,
-  "description": "Ilmhub — o'quvchilar uchun Python test sayti (Vercel)",
-  "scripts": {
-    "dev": "node dev-server.js"
-  },
-  "engines": {
-    "node": ">=18"
-  }
+  "description": "Ilmhub Python — bosqichli test va imtihon platformasi (Vercel)",
+  "scripts": { "dev": "node dev-server.js" },
+  "engines": { "node": ">=18" }
 }
