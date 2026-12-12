@@ -33,12 +33,15 @@ Yoqish: panelda **Imtihonlar → Kamera nazorati**. Boshida **o'chiq** turadi, c
 
 - Test boshlanishidan oldin o'quvchi kamerani yoqadi. Yuzi aniqlangandan keyingina testni boshlay oladi.
 - Test davomida kamera burchakda doim yoqiq turadi. Quyidagi holatlarda BAN:
+  - **telefon** kadrda aniq ko'rinsa, darhol; xira ko'rinsa, 2.5 soniyada 2 marta aniqlanganda (har 0.35 soniyada tekshiriladi);
+  - **boshqa odam** kadrda bo'lsa (yuzi yoki gavdasi, hatto chetda turgan bo'lsa ham), 3 soniyada;
+  - o'quvchi **pastga yoki yon tomonga** 6 soniyadan ko'p qarasa (telefondan javob o'qish);
   - yuz 8 soniya ko'rinmasa;
-  - kadrda 2 kishi bo'lsa;
-  - kadrda telefon bo'lsa;
   - kamera o'chirilsa.
+- Ban suratida telefon va odam ramkaga olinib, ishonch foizi bilan ko'rsatiladi.
+- Sezgirlikni `index.html` dagi `CAMCFG` qatorlarida o'zgartirish mumkin.
 - Ban paytida **bitta surat** olinadi. U Telegramga va panelga (📸 belgisi) keladi va 30 kundan so'ng o'chadi.
-- Video yozilmaydi va hech qayerga yuborilmaydi. Aniqlash o'quvchi brauzerining o'zida ishlaydi (Google MediaPipe).
+- Video yozilmaydi va hech qayerga yuborilmaydi. Aniqlash o'quvchi brauzerining o'zida ishlaydi (Google MediaPipe, EfficientDet-Lite2 modeli).
 - Kamera ishlatilishi haqida ota-onalarga oldindan xabar bering.
 
 Ban olgan o'quvchi shu testni qayta boshlay olmaydi. Panelda **Banlar → Ruxsat berish** bosilsa, qayta topshira oladi.

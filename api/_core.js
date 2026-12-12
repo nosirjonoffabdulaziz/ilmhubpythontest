@@ -9,7 +9,7 @@ const BAN_LABELS = {
   tab: "Boshqa oyna / tab / ilovaga oʻtdi (AI, Google, yangi tab)",
   copy: "Nusxa olish yoki qoʻyishga urindi (Ctrl+C / Ctrl+V va h.k.)",
   exit: "Testdan chiqdi (sahifani yangiladi, yopdi yoki toʻliq ekrandan chiqdi)",
-  cam: "Kamera nazorati: yuz koʻrinmadi, kadrda ikki kishi yoki telefon aniqlandi",
+  cam: "Kamera nazorati: telefon, boshqa odam, yuz koʻrinmadi yoki ekranga qaramadi",
 };
 const clean = (s, n) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 

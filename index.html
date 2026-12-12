@@ -729,17 +729,33 @@ function leaving() {
 window.addEventListener("pagehide", leaving);
 window.addEventListener("beforeunload", leaving);
 
-/* ===================== KAMERA NAZORATI =====================
-   MediaPipe (brauzerning o'zida ishlaydi, video hech qayerga yuborilmaydi):
-   yuz 8 s ko'rinmasa · kadrda 2+ odam (3 s) · kadrda telefon → BAN + surat   */
+/* ===================== KAMERA NAZORATI (kuchaytirilgan) =====================
+   MediaPipe brauzerning o'zida ishlaydi, video hech qayerga yuborilmaydi.
+   BAN: telefon (bir aniq kadr yoki 2.5 s ichida 2 marta) · yuz 8 s yo'q ·
+        2+ odam (yuz yoki gavda, 3 s) · uzoq vaqt pastga/yonga qarash (6 s) · kamera o'chsa  */
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
-const OBJ_MODEL = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite";
+const OBJ_MODELS = [   // kuchlidan → yengilga (yuklanmasa keyingisi)
+  "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite",
+  "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/latest/efficientdet_lite2.tflite",
+  "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite",
+  "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite",
+];
+const CAMCFG = {
+  phoneMin: 0.25,        // telefon deb hisoblash chegarasi
+  phoneStrong: 0.55,     // shu ishonchdan yuqori bo'lsa — darhol ban
+  remoteMin: 0.40,       // telefon ko'pincha "remote" deb ham taniladi
+  phoneWindowMs: 2500, phoneHitsToBan: 2,
+  objEveryMs: 350,
+  personMin: 0.5, personMinArea: 0.05, manyMs: 3000,
+  noFaceWarnMs: 2000, noFaceBanMs: 8000,
+  awayWarnMs: 2500, awayBanMs: 6000, yawMax: 0.55, pitchDrop: 0.62,
+};
 const CAM = { stream: null, video: null, face: null, obj: null, ai: false, ready: false, loop: null, prev: null,
-  noFace: 0, many: 0, phoneHits: 0, lastObj: 0, warned: false };
+  lastObj: 0, phoneHits: [], lastBoxes: [], persons: 0, noFace: 0, many: 0, away: 0, warned: "", base: null, calib: [], yawHist: [], pitchHist: [] };
 
 async function loadAI() {
-  if (CAM.face) return true;
+  if (CAM.face && CAM.obj) return true;
   try {
     const mod = await Promise.race([import(MP + "/vision_bundle.mjs"), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 25000))]);
     const files = await mod.FilesetResolver.forVisionTasks(MP + "/wasm");
@@ -748,8 +764,14 @@ async function loadAI() {
       catch { return await Cls.createFromOptions(files, { ...opts, baseOptions: { ...opts.baseOptions, delegate: "CPU" } }); }
     };
     CAM.face = await make(mod.FaceDetector, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "VIDEO", minDetectionConfidence: 0.5 });
-    CAM.obj = await make(mod.ObjectDetector, { baseOptions: { modelAssetPath: OBJ_MODEL }, runningMode: "VIDEO", scoreThreshold: 0.45, maxResults: 5, categoryAllowlist: ["cell phone"] });
-    return true;
+    for (const url of OBJ_MODELS) {
+      try {
+        CAM.obj = await make(mod.ObjectDetector, { baseOptions: { modelAssetPath: url }, runningMode: "VIDEO", scoreThreshold: 0.2, maxResults: 10,
+          categoryAllowlist: ["cell phone", "remote", "person"] });
+        CAM.objModel = url.split("/")[5]; break;
+      } catch (e) { console.warn("model:", url, e); }
+    }
+    return Boolean(CAM.face);
   } catch (e) { console.warn("AI:", e); CAM.face = null; return false; }
 }
 function camAttach(wrapId) {
@@ -757,23 +779,49 @@ function camAttach(wrapId) {
   const w = $(wrapId); w.textContent = ""; w.appendChild(CAM.video);
   CAM.video.play().catch(() => {});
 }
+const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+// Yuz kalit nuqtalaridan bosh holati: yaw (yonga burilish) va pitch (pastga egilish) ko'rsatkichi
+function headPose(det, W, H) {
+  const k = det.keypoints || [];
+  if (k.length < 4) return null;
+  const re = k[0], le = k[1], no = k[2], mo = k[3];
+  const ex = (re.x + le.x) / 2 * W, ey = (re.y + le.y) / 2 * H;
+  const ed = Math.hypot((re.x - le.x) * W, (re.y - le.y) * H) || 1;
+  return { yaw: (no.x * W - ex) / ed, pitch: (mo.y * H - ey) / ed };
+}
 function camDetect() {
   const v = CAM.video;
   if (!CAM.ai || !v || v.readyState < 2 || !v.videoWidth) return null;
-  const t = performance.now();
-  let faces = 0, phone = null;
-  try { faces = CAM.face.detectForVideo(v, t).detections.length; } catch { return null; }
-  if (t - CAM.lastObj > 1200) {
-    CAM.lastObj = t;
-    try { phone = CAM.obj.detectForVideo(v, t + 1).detections.some((d) => d.categories.some((c) => c.categoryName === "cell phone" && c.score >= 0.45)); } catch { phone = false; }
+  const t = performance.now(), W = v.videoWidth, H = v.videoHeight;
+  let faces = [], fresh = false, phone = 0;
+  try { faces = CAM.face.detectForVideo(v, t).detections; } catch { return null; }
+  if (CAM.obj && t - CAM.lastObj >= CAMCFG.objEveryMs) {
+    CAM.lastObj = t; fresh = true;
+    let dets = [];
+    try { dets = CAM.obj.detectForVideo(v, t + 1).detections; } catch {}
+    const boxes = [];
+    let persons = 0;
+    for (const d of dets) {
+      const c = d.categories[0]; if (!c) continue;
+      const bb = d.boundingBox || { originX: 0, originY: 0, width: 0, height: 0 };
+      if ((c.categoryName === "cell phone" && c.score >= CAMCFG.phoneMin) || (c.categoryName === "remote" && c.score >= CAMCFG.remoteMin)) {
+        phone = Math.max(phone, c.score); boxes.push({ ...bb, label: "TELEFON", score: c.score });
+      }
+      if (c.categoryName === "person" && c.score >= CAMCFG.personMin && (bb.width * bb.height) / (W * H) >= CAMCFG.personMinArea) {
+        persons++; boxes.push({ ...bb, label: "ODAM", score: c.score });
+      }
+    }
+    CAM.persons = persons; CAM.lastBoxes = boxes;
   }
-  return { faces, phone };
+  let pose = null;
+  if (faces.length === 1) pose = headPose(faces[0], W, H);
+  return { faces: faces.length, fresh, phone, persons: CAM.persons, pose };
 }
 function camStatus(key, cls) { $("camSt").className = "camst " + (cls || ""); $("camSt").textContent = T(key); }
 $("camBtn").onclick = async () => {
   $("camBtn").classList.add("hidden"); camStatus("cam_wait");
   try {
-    CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
   } catch (e) {
     camStatus(e && e.name === "NotAllowedError" ? "cam_denied" : "cam_none", "bad"); $("camBtn").classList.remove("hidden"); return;
   }
@@ -783,45 +831,79 @@ $("camBtn").onclick = async () => {
   camStatus("cam_loading");
   CAM.ai = await loadAI();
   if (!CAM.ai) { camStatus("cam_nodetect", "ok"); CAM.ready = true; updStart(); return; }
+  CAM.calib = []; CAM.phoneHits = [];
   clearInterval(CAM.prev);
-  CAM.prev = setInterval(() => {                                  // boshlashdan oldingi tekshiruv
+  CAM.prev = setInterval(() => {                                  // boshlashdan oldingi tekshiruv + kalibrovka
     if (!CAM.stream) return clearInterval(CAM.prev);
     const r = camDetect(); if (!r) return;
-    if (r.phone) CAM.prevPhone = true; else if (r.phone === false) CAM.prevPhone = false;
-    const ok = r.faces === 1 && !CAM.prevPhone;
-    CAM.ready = ok; updStart();
-    camStatus(ok ? "cam_ok" : CAM.prevPhone ? "cam_phone" : r.faces > 1 ? "cam_many" : "cam_noface", ok ? "ok" : "bad");
-  }, 500);
+    if (r.fresh) CAM.prevPhone = r.phone > 0;
+    const ok = r.faces === 1 && !CAM.prevPhone && r.persons <= 1;
+    if (ok && r.pose) { CAM.calib.push(r.pose); if (CAM.calib.length > 12) CAM.calib.shift(); }
+    CAM.ready = ok && CAM.calib.length >= 3; updStart();
+    camStatus(CAM.ready ? "cam_ok" : CAM.prevPhone ? "cam_phone" : (r.faces > 1 || r.persons > 1) ? "cam_many" : "cam_noface", CAM.ready ? "ok" : "bad");
+  }, 250);
 };
 function camMonitor() {
   clearInterval(CAM.prev); clearInterval(CAM.loop);
-  CAM.noFace = 0; CAM.many = 0; CAM.phoneHits = 0; CAM.warned = false;
+  CAM.base = CAM.calib.length ? { yaw: median(CAM.calib.map((p) => p.yaw)), pitch: median(CAM.calib.map((p) => p.pitch)) } : null;
+  CAM.noFace = 0; CAM.many = 0; CAM.away = 0; CAM.phoneHits = []; CAM.warned = ""; CAM.yawHist = []; CAM.pitchHist = [];
   const box = $("camFloat");
   CAM.loop = setInterval(() => {
     if (!S.active || !CAM.stream) return;
     const tr = CAM.stream.getVideoTracks()[0];
-    if (!tr || tr.readyState === "ended") return ban("cam", "Kamera oʻchirildi yoki uzildi");
+    if (!tr || tr.readyState === "ended") return ban("cam", "Kamera oʻchirildi, yopildi yoki uzildi");
     const r = camDetect(); if (!r) return;
     const now = Date.now();
-    if (r.faces === 0) { CAM.noFace = CAM.noFace || now; } else CAM.noFace = 0;
-    if (r.faces >= 2) { CAM.many = CAM.many || now; } else CAM.many = 0;
-    if (r.phone === true) CAM.phoneHits++; else if (r.phone === false) CAM.phoneHits = 0;
-    const bad = (CAM.noFace && now - CAM.noFace > 2000) || CAM.many || CAM.phoneHits > 0;
-    box.classList.toggle("warn", Boolean(bad));
-    if (bad && !CAM.warned) { CAM.warned = true; toast(T(CAM.many ? "cam_warn_many" : CAM.phoneHits ? "cam_phone" : "cam_warn_face")); }
-    if (!bad) CAM.warned = false;
-    if (CAM.phoneHits >= 2) return ban("cam", "Kadrda telefon aniqlandi");
-    if (CAM.many && now - CAM.many >= 3000) return ban("cam", "Kadrda ikki yoki undan ortiq odam aniqlandi");
-    if (CAM.noFace && now - CAM.noFace >= 8000) return ban("cam", "Yuz 8 soniya davomida kadrda koʻrinmadi");
-  }, 500);
+    // 1) Telefon
+    if (r.fresh && r.phone > 0) {
+      CAM.phoneHits.push(now);
+      if (r.phone >= CAMCFG.phoneStrong) return ban("cam", `Kadrda telefon aniqlandi (ishonch ${Math.round(r.phone * 100)}%)`);
+    }
+    CAM.phoneHits = CAM.phoneHits.filter((x) => now - x <= CAMCFG.phoneWindowMs);
+    if (CAM.phoneHits.length >= CAMCFG.phoneHitsToBan) return ban("cam", `Kadrda telefon aniqlandi (${CAM.phoneHits.length} marta, ishonch ${Math.round(r.phone * 100) || "—"}%)`);
+    // 2) Yuz yo'q
+    if (r.faces === 0) CAM.noFace = CAM.noFace || now; else CAM.noFace = 0;
+    // 3) Bir nechta odam (yuz yoki gavda)
+    if (r.faces >= 2 || r.persons >= 2) CAM.many = CAM.many || now; else CAM.many = 0;
+    // 4) Pastga / yonga qarash (telefondan javob o'qish)
+    let away = false;
+    if (r.pose && CAM.base) {
+      CAM.yawHist.push(r.pose.yaw); CAM.pitchHist.push(r.pose.pitch);
+      if (CAM.yawHist.length > 5) { CAM.yawHist.shift(); CAM.pitchHist.shift(); }
+      const yaw = median(CAM.yawHist), pitch = median(CAM.pitchHist);
+      away = Math.abs(yaw - CAM.base.yaw) > CAMCFG.yawMax || pitch < CAM.base.pitch * CAMCFG.pitchDrop;
+    }
+    if (away) CAM.away = CAM.away || now; else CAM.away = 0;
+
+    const warn = CAM.phoneHits.length ? "cam_phone" : CAM.many ? "cam_warn_many"
+      : (CAM.noFace && now - CAM.noFace > CAMCFG.noFaceWarnMs) ? "cam_warn_face"
+      : (CAM.away && now - CAM.away > CAMCFG.awayWarnMs) ? "cam_warn_away" : "";
+    box.classList.toggle("warn", Boolean(warn));
+    if (warn && CAM.warned !== warn) toast(T(warn));
+    CAM.warned = warn;
+    if (CAM.many && now - CAM.many >= CAMCFG.manyMs) return ban("cam", "Kadrda ikki yoki undan ortiq odam aniqlandi");
+    if (CAM.noFace && now - CAM.noFace >= CAMCFG.noFaceBanMs) return ban("cam", "Yuz 8 soniya davomida kadrda koʻrinmadi");
+    if (CAM.away && now - CAM.away >= CAMCFG.awayBanMs) return ban("cam", "6 soniyadan koʻp pastga yoki yon tomonga qaradi (telefondan foydalanish ehtimoli)");
+  }, 200);
 }
+// Isbot surati: aniqlangan telefon/odam qizil ramka bilan
 function camSnap() {
   const v = CAM.video;
   if (!CAM.stream || !v || v.readyState < 2 || !v.videoWidth) return null;
   try {
-    const c = document.createElement("canvas"); c.width = 320; c.height = 240;
-    c.getContext("2d").drawImage(v, 0, 0, 320, 240);
-    return c.toDataURL("image/jpeg", 0.6);
+    const W = 400, H = Math.round(400 * v.videoHeight / v.videoWidth), sx = W / v.videoWidth, sy = H / v.videoHeight;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"); g.drawImage(v, 0, 0, W, H);
+    g.lineWidth = 3; g.font = "bold 14px sans-serif";
+    for (const b of CAM.lastBoxes || []) {
+      const x = b.originX * sx, y = b.originY * sy, w = b.width * sx, h = b.height * sy;
+      g.strokeStyle = b.label === "TELEFON" ? "#ff2d2d" : "#ffb020"; g.strokeRect(x, y, w, h);
+      const txt = `${b.label} ${Math.round(b.score * 100)}%`; const tw = g.measureText(txt).width + 8;
+      g.fillStyle = g.strokeStyle; g.fillRect(x, Math.max(0, y - 20), tw, 20); g.fillStyle = "#fff"; g.fillText(txt, x + 4, Math.max(14, y - 5));
+    }
+    g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, H - 22, W, 22); g.fillStyle = "#fff"; g.font = "bold 12px sans-serif";
+    g.fillText(`Ilmhub · ${new Date().toLocaleString("ru-RU")} · ${USER ? USER.firstName + " " + USER.lastName : ""}`, 6, H - 7);
+    return c.toDataURL("image/jpeg", 0.65);
   } catch { return null; }
 }
 function camStop() {
