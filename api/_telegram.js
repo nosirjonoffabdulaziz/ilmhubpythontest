@@ -38,9 +38,16 @@ function formatMessage(r) {
   return lines.join("\n");
 }
 
+// TELEGRAM_CHAT_ID ga bir nechta ID vergul bilan yozilishi mumkin: "123456789,-1001234567890"
 async function sendResult(record, snap) {
-  const token = process.env.TELEGRAM_BOT_TOKEN, chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return false;
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const ids = String(process.env.TELEGRAM_CHAT_ID || "").split(/[,\s]+/).filter(Boolean);
+  if (!token || !ids.length) return false;
+  const res = await Promise.all(ids.map((id) => sendOne(token, id, record, snap)));
+  return res.some(Boolean);
+}
+
+async function sendOne(token, chatId, record, snap) {
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
